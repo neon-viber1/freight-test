@@ -121,6 +121,11 @@ describe('print stylesheet', () => {
     expect(minHeight).toBeLessThanOrEqual(297 - 2 * margin)
     expect(rule).not.toMatch(/(?:^|[\s;])height:/)
   })
+  it('repeats the watermark on every printed page by fixing it in print', () => {
+    const css = readFileSync('src/features/print/print.css', 'utf8')
+    const media = css.slice(css.indexOf('@media print'))
+    expect(media).toMatch(/\.synthetic-watermark\s*{[^}]*position:\s*fixed/)
+  })
   it('does not clip long documents in print: no fixed height, overflow visible', () => {
     const css = readFileSync('src/features/print/print.css', 'utf8')
     const media = css.slice(css.indexOf('@media print'))
