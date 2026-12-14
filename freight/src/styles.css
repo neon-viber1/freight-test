@@ -62,3 +62,19 @@ table.shipments th[aria-sort='descending'] button::after { content: ' ▼'; }
 .shipment-detail dd { margin: 0; }
 ol.timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid #d5dbe6; }
 ol.timeline li { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 0.5rem 0; }
+
+/* Accessibility: skip link, focus styles, responsive navigation */
+.skip-link { position: absolute; left: 0.5rem; top: -4rem; z-index: 10; background: #fff; color: #0b2545; padding: 0.5rem 1rem; border: 2px solid #0b2545; border-radius: 4px; }
+.skip-link:focus { top: 0.5rem; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid #1d6fe0; outline-offset: 2px; }
+.shell-header a:focus-visible, .shell-header button:focus-visible { outline-color: #ffd166; }
+main:focus { outline: none; }
+.nav-toggle { display: none; }
+@media (max-width: 639px) {
+  .nav-toggle { display: inline-block; }
+  .shell-header nav { display: none; flex-basis: 100%; order: 3; }
+  .shell-header nav[data-open='true'] { display: block; }
+  .shell-header nav ul { flex-direction: column; gap: 0.5rem; }
+  .session-user { margin-left: 0; }
+  .quote-form .field { max-width: none; }
+}

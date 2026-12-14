@@ -66,3 +66,11 @@ The **Demo controls** panel on the Tracking route advances the simulated time by
 ## Public tracking
 
 `/track` is reachable without signing in. Enter a tracking number (a shipment reference such as `REF-001`, case-insensitive) to see its status, last location and event timeline. Only those fields are shown, never consignee or address data. A malformed number and an unknown number show different messages. Code lives in `src/features/track/`.
+
+## Accessibility
+
+- A "Skip to main content" link is the first tab stop on every page and moves focus to `<main id="main-content">`.
+- Below 640 px the navigation collapses behind a **Menu** button (`aria-expanded`, `aria-controls="main-nav"`). It toggles with Enter/Space and closes on Escape, link click and route change. At 640 px and wider the nav is always visible.
+- Interactive controls show a `:focus-visible` outline.
+- Every form control has a programmatic label. Field errors use `role="alert"`, with `aria-invalid="true"` and `aria-describedby` pointing at the error. Failed submits move focus to the first invalid field in the address book.
+- `src/a11y.test.tsx` checks landmarks, accessible names and error announcements with Testing Library role queries.

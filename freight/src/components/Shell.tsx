@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../auth'
 
 export const NAV_ITEMS = [
@@ -13,14 +14,51 @@ export const NAV_ITEMS = [
 export function Shell() {
   const { user, signOut } = useSession()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname])
+
+  const onNavKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && menuOpen) {
+      setMenuOpen(false)
+      toggleRef.current?.focus()
+    }
+  }
+
   return (
     <div className="shell">
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault()
+          mainRef.current?.focus()
+        }}
+      >
+        Skip to main content
+      </a>
       <div className="simulation-banner" role="status">
         <strong>Simulation</strong> — all data is synthetic
       </div>
       <header className="shell-header">
         <span className="brand">Freight Portal</span>
-        <nav aria-label="Main">
+        <button
+          type="button"
+          className="nav-toggle"
+          ref={toggleRef}
+          aria-expanded={menuOpen}
+          aria-controls="main-nav"
+          onClick={() => setMenuOpen((o) => !o)}
+          onKeyDown={onNavKeyDown}
+        >
+          Menu
+        </button>
+        <nav aria-label="Main" id="main-nav" data-open={menuOpen} onKeyDown={onNavKeyDown}>
           <ul>
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
@@ -54,7 +92,7 @@ export function Shell() {
           </div>
         )}
       </header>
-      <main>
+      <main id="main-content" tabIndex={-1} ref={mainRef}>
         <Outlet />
       </main>
     </div>
