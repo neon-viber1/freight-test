@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { rateCardStore } from '../../mock'
 import { QuotesPage } from './QuotesPage'
 
 const clock = { now: () => new Date(2026, 5, 10, 12) }
@@ -17,6 +18,20 @@ async function fill(user: ReturnType<typeof userEvent.setup>, o: { origin: strin
 const submit = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Get quotes' }))
 
 describe('QuotesPage', () => {
+  afterEach(() => rateCardStore.reset())
+
+  it('quotes from the editable rate card store, including the fuel percent label', async () => {
+    rateCardStore.setFuelPercent(20)
+    const user = userEvent.setup()
+    render(<QuotesPage clock={clock} />)
+    await fill(user, { origin: 'Rotterdam', destination: 'Hamburg' })
+    await submit(user)
+    const standard = screen.getByLabelText('Standard quote')
+    // 1200 base, 20% fuel = 240.
+    expect(standard).toHaveTextContent('Fuel surcharge (20%)EUR 2.40')
+    expect(standard).toHaveTextContent('TotalEUR 14.40')
+  })
+
   it('shows three itemized cards sorted by price on a supported lane', async () => {
     const user = userEvent.setup()
     render(<QuotesPage clock={clock} />)

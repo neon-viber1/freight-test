@@ -2,13 +2,10 @@ import type { QuoteLineCode, RateQuote } from '../../domain'
 import type { ServiceLevel } from '../../mock'
 import { formatMoney } from './formatMoney'
 
-const LINE_LABELS: Record<QuoteLineCode, string> = {
-  base: 'Base',
-  fuel: 'Fuel surcharge (12%)',
-  remote_area: 'Remote-area surcharge',
-}
+const lineLabel = (code: QuoteLineCode, fuelPercent: number) =>
+  code === 'base' ? 'Base' : code === 'fuel' ? `Fuel surcharge (${fuelPercent}%)` : 'Remote-area surcharge'
 
-export function QuoteCard({ serviceLevel, quote }: { serviceLevel: ServiceLevel; quote: RateQuote }) {
+export function QuoteCard({ serviceLevel, quote, fuelPercent }: { serviceLevel: ServiceLevel; quote: RateQuote; fuelPercent: number }) {
   const { minDays, maxDays } = quote.eta
   return (
     <li className="quote-card" aria-label={`${serviceLevel} quote`}>
@@ -16,7 +13,7 @@ export function QuoteCard({ serviceLevel, quote }: { serviceLevel: ServiceLevel;
       <dl>
         {quote.lines.map((line) => (
           <div key={line.code} className="quote-line">
-            <dt>{LINE_LABELS[line.code]}</dt>
+            <dt>{lineLabel(line.code, fuelPercent)}</dt>
             <dd>{formatMoney(line.amount)}</dd>
           </div>
         ))}

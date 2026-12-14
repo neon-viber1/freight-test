@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Clock } from '../../adapters'
-import { quote } from '../../domain'
-import { locations, rateCard, serviceLevels } from '../../mock'
+import { FUEL_SURCHARGE_RATE_PERCENT, quote } from '../../domain'
+import { locations, rateCardStore, serviceLevels } from '../../mock'
 import { QuoteForm } from './QuoteForm'
 import { QuoteResults } from './QuoteResults'
 import type { LevelQuote } from './QuoteResults'
@@ -16,6 +16,7 @@ export function QuotesPage({ clock = systemClock }: { clock?: Clock }) {
   const [form, setForm] = useState<QuoteFormState>(initialFormState)
   const [errors, setErrors] = useState<FormErrors>({})
   const [results, setResults] = useState<LevelQuote[] | null>(null)
+  const [fuelPercent, setFuelPercent] = useState(FUEL_SURCHARGE_RATE_PERCENT)
   const [laneError, setLaneError] = useState<string | null>(null)
 
   const submit = () => {
@@ -29,6 +30,7 @@ export function QuotesPage({ clock = systemClock }: { clock?: Clock }) {
       return
     }
 
+    const rateCard = rateCardStore.get()
     const levelQuotes: LevelQuote[] = []
     for (const serviceLevel of serviceLevels) {
       const r = quote({ origin: form.origin, destination: form.destination, packages: parsed.packages, serviceLevel }, rateCard)
@@ -42,6 +44,7 @@ export function QuotesPage({ clock = systemClock }: { clock?: Clock }) {
       }
       levelQuotes.push({ serviceLevel, quote: r.quote })
     }
+    setFuelPercent(rateCard.fuelSurchargePercent ?? FUEL_SURCHARGE_RATE_PERCENT)
     setResults(levelQuotes)
   }
 
@@ -50,7 +53,7 @@ export function QuotesPage({ clock = systemClock }: { clock?: Clock }) {
       <h1>Quotes</h1>
       <div className="quotes-layout">
         <QuoteForm form={form} errors={errors} locations={locationNames} onChange={setForm} onSubmit={submit} />
-        <QuoteResults results={results} laneError={laneError} />
+        <QuoteResults results={results} fuelPercent={fuelPercent} laneError={laneError} />
       </div>
     </div>
   )
