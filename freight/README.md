@@ -21,11 +21,11 @@ pnpm preview   # serve the production build locally
 
 ## Layout
 
-- `src/components/` – navigation shell (Quotes, Bookings, Shipments, Tracking, Dashboard) and the Simulation banner shown on every route.
+- `src/components/` – navigation shell (Quotes, Bookings, Shipments, Tracking, Dashboard, plus Rate card for Dispatchers), the Dispatcher-only `/rates` rate card admin page (`RateCardAdmin`, guarded by `RequireRole`) and the Simulation banner shown on every route.
 - `src/adapters/` – TypeScript interfaces (`ShipmentRepository`, `QuoteService`, `TrackingService`, `Clock`) and shared types, exported from `src/adapters/index.ts`. The adapters index stays type-only.
 - `src/auth/` – demo users, `sessionStorage` session helpers, `SessionProvider` and the `useSession` hook.
 - `src/domain/` – pure domain models (Shipment, Package, Party, Address, Booking, Status), validation returning field-level errors, and the chargeable-weight calculator, exported from `src/domain/index.ts`.
-- `src/mock/` – synthetic fixtures (4 carriers, 12 locations, 3 service levels, 15 shipments), a seeded ID generator and an in-memory `ShipmentRepository` with `create`, `update` and `resetDemoData()`. Other mock services belong to later stories.
+- `src/mock/` – synthetic fixtures (4 carriers, 12 locations, 3 service levels, 15 shipments), a seeded ID generator and an in-memory `ShipmentRepository` with `create`, `update` and `resetDemoData()`. `rateCardStore` is a mutable, resettable copy of the seed rate card (base rates and fuel surcharge percent) that quotes should read via `rateCardStore.get()`; `resetDemoData()` also resets it. Other mock services belong to later stories.
 
 ## Demo login
 
@@ -36,4 +36,4 @@ Sign in at `/signin` with one of two fixed, synthetic demo users (simulation onl
 | Shipper | `shipper@demo.test` | `demo-shipper` |
 | Dispatcher | `dispatcher@demo.test` | `demo-dispatcher` |
 
-A successful sign-in routes to Bookings. Any failed attempt shows the same "Invalid email or password" message. The session is kept in `sessionStorage` (survives reload, cleared on sign-out or when the tab closes); the header shows the current user and role with a Sign out button. Roles are display-only for now.
+A successful sign-in routes to Bookings. Any failed attempt shows the same "Invalid email or password" message. The session is kept in `sessionStorage` (survives reload, cleared on sign-out or when the tab closes); the header shows the current user and role with a Sign out button. The `/rates` rate card admin page is Dispatcher-only (Shippers see an access-denied message); other routes do not yet depend on the role.

@@ -10,3 +10,9 @@ main { padding: 1rem; }
 .signin { display: flex; flex-direction: column; gap: 0.75rem; max-width: 20rem; }
 .signin label { display: flex; flex-direction: column; gap: 0.25rem; }
 .form-error { color: #b42318; margin: 0; }
+.rate-table { border-collapse: collapse; }
+.rate-table th, .rate-table td { border: 1px solid #c9d3e3; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+.rate-table input, .rate-fuel input { width: 6rem; }
+.rate-fuel { display: flex; flex-direction: column; gap: 0.25rem; max-width: 14rem; margin: 1rem 0; }
+.rate-actions { display: flex; gap: 0.75rem; }
+input[aria-invalid='true'] { border: 2px solid #b42318; }
