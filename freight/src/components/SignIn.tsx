@@ -28,17 +28,17 @@ export function SignIn() {
       <h1>Sign in</h1>
       <p>Demo accounts only — see the README for the synthetic credentials.</p>
       {error && (
-        <p role="alert" className="form-error">
+        <p id="signin-error" role="alert" className="form-error">
           {SIGN_IN_ERROR}
         </p>
       )}
       <label>
         Email
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
+        <input type="email" aria-invalid={error || undefined} aria-describedby={error ? 'signin-error' : undefined} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
       </label>
       <label>
         Password
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        <input type="password" aria-invalid={error || undefined} aria-describedby={error ? 'signin-error' : undefined} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
       </label>
       <button type="submit">Sign in</button>
     </form>
