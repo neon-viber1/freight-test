@@ -45,6 +45,13 @@ describe('notification store', () => {
     expect(store.list('shipper@demo.test')[0].message).toBe('Customs hold on REF-001')
   })
 
+  it('orders by raise order, not by createdAt', () => {
+    const store = createNotificationStore()
+    store.add({ ...base, ownerUsername: 'shipper@demo.test', type: 'delay', createdAt: '2026-01-09T00:00:00.000Z' })
+    store.add({ shipmentId: 'shp-004', reference: 'REF-004', ownerUsername: 'shipper@demo.test', type: 'customs_hold', createdAt: '2026-01-02T00:00:00.000Z' })
+    expect(store.list('shipper@demo.test').map((n) => n.reference)).toEqual(['REF-004', 'REF-001'])
+  })
+
   it('reset clears everything', () => {
     const store = filled()
     store.reset()

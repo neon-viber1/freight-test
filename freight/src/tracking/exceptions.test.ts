@@ -64,6 +64,15 @@ describe('raiseException', () => {
     expect(event!.occurredAt).toBe(last)
     expect(notifications.list('dispatcher@demo.test').concat(notifications.list('shipper@demo.test'))[0].createdAt).toBe(last)
   })
+
+  it('lists notifications in raise order across shipments with different latest event times', async () => {
+    const { tracking, notifications } = setup()
+    await tracking.raiseException('shp-003', 'delay') // dated at its later latest event
+    await tracking.raiseException('shp-002', 'customs_hold') // earlier latest event, raised later
+    const list = notifications.list('dispatcher@demo.test')
+    expect(list.map((n) => n.reference)).toEqual(['REF-002', 'REF-003'])
+    expect(list[0].createdAt < list[1].createdAt).toBe(true) // event dates differ from raise order
+  })
 })
 
 const clock0 = () => createSimulatedClock().now().toISOString()

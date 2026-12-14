@@ -55,7 +55,7 @@ export function createNotificationStore(seed = 11): NotificationStore {
       return items
         .map((n, i) => ({ n, i }))
         .filter(({ n }) => n.ownerUsername === ownerUsername && (!filter.type || n.type === filter.type))
-        .sort((a, b) => b.n.createdAt.localeCompare(a.n.createdAt) || b.i - a.i)
+        .sort((a, b) => b.i - a.i) // newest first = most recently raised first (createdAt is the event time)
         .map(({ n }) => ({ ...n }))
     },
     unreadCount: (ownerUsername) => items.filter((n) => n.ownerUsername === ownerUsername && !n.read).length,
