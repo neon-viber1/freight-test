@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useSession } from '../auth'
 
 export const NAV_ITEMS = [
   { label: 'Quotes', to: '/quotes' },
@@ -9,6 +10,8 @@ export const NAV_ITEMS = [
 ] as const
 
 export function Shell() {
+  const { user, signOut } = useSession()
+  const navigate = useNavigate()
   return (
     <div className="shell">
       <div className="simulation-banner" role="status">
@@ -25,6 +28,22 @@ export function Shell() {
             ))}
           </ul>
         </nav>
+        {user && (
+          <div className="session-user">
+            <span data-testid="current-user">
+              {user.displayName} ({user.role})
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                signOut()
+                navigate('/signin', { replace: true })
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        )}
       </header>
       <main>
         <Outlet />

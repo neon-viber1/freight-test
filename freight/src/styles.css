@@ -29,3 +29,7 @@ main { padding: 1rem; }
 .demo-controls [role='alert'] {
   color: #a1221c;
 }
+.session-user { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+.signin { display: flex; flex-direction: column; gap: 0.75rem; max-width: 20rem; }
+.signin label { display: flex; flex-direction: column; gap: 0.25rem; }
+.form-error { color: #b42318; margin: 0; }
