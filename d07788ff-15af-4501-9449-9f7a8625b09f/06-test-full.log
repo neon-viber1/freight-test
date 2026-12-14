@@ -1,0 +1,219 @@
+
+> freight@0.0.0 test /workspace/freight
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/workspace/freight[39m
+
+ [32m✓[39m src/components/RateCardAdmin.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 5572[2mms[22m[39m
+   [32m✓[39m access [2m(3)[22m
+     [33m[2m✓[22m[39m shows the page and nav link to Dispatchers[33m 501[2mms[22m[39m
+   [32m✓[39m editing [2m(12)[22m
+     [33m[2m✓[22m[39m rejects base rate "-1" inline and saves nothing[33m 678[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects base rate "abc" inline and saves nothing[33m 369[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects base rate "" inline and saves nothing[33m 378[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects base rate "0" inline and saves nothing[33m 490[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects base rate "1e3" inline and saves nothing[33m 449[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects base rate "1.234" inline and saves nothing[33m 604[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects fuel percent "-5" inline and saves nothing[33m 346[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects fuel percent "101" inline and saves nothing[33m 429[2mms[22m[39m
+     [33m[2m✓[22m[39m saved edits change quotes immediately; reset restores seed[33m 446[2mms[22m[39m
+ [32m✓[39m src/features/quotes/QuotesPage.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 6027[2mms[22m[39m
+   [32m✓[39m QuotesPage [2m(6)[22m
+     [33m[2m✓[22m[39m quotes from the editable rate card store, including the fuel percent label[33m 1275[2mms[22m[39m
+     [33m[2m✓[22m[39m shows three itemized cards sorted by price on a supported lane[33m 1036[2mms[22m[39m
+     [33m[2m✓[22m[39m shows inline errors and no results for invalid input, and clears earlier results[33m 1499[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects identical origin and destination and past ready dates[33m 810[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a lane message and no cards for an unsupported lane[33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m adds and removes package rows and updates totals[33m 873[2mms[22m[39m
+ [32m✓[39m src/shipments/ShipmentsPage.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 6950[2mms[22m[39m
+   [32m✓[39m ShipmentsPage [2m(12)[22m
+     [33m[2m✓[22m[39m renders heading, columns and 10 rows for a dispatcher[33m 819[2mms[22m[39m
+     [33m[2m✓[22m[39m filters by status chip and reflects it in the URL[33m 562[2mms[22m[39m
+     [33m[2m✓[22m[39m searches by reference or consignee and updates ?q=[33m 484[2mms[22m[39m
+     [33m[2m✓[22m[39m sorts by clicking headers and toggles direction[33m 503[2mms[22m[39m
+     [33m[2m✓[22m[39m paginates with Next and Previous[33m 589[2mms[22m[39m
+     [33m[2m✓[22m[39m combines filter, search and sort[33m 781[2mms[22m[39m
+     [33m[2m✓[22m[39m never reveals other owners to a shipper, even by search[33m 1052[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an empty state whose reset action restores the default view[33m 1278[2mms[22m[39m
+[90mstderr[2m | src/components/SignIn.test.tsx[2m > [22m[2mSignIn[2m > [22m[2mrestores the session on reload
+[22m[39mAn update to ShipmentsPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32m✓[39m src/components/SignIn.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 4176[2mms[22m[39m
+   [32m✓[39m SignIn [2m(7)[22m
+     [33m[2m✓[22m[39m signs in shipper@demo.test and lands on Bookings[33m 1462[2mms[22m[39m
+     [33m[2m✓[22m[39m signs in dispatcher@demo.test and lands on Bookings[33m 762[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an identical generic error for every failure kind[33m 955[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the email and clears the password after a failure[33m 374[2mms[22m[39m
+     [33m[2m✓[22m[39m signs out, clears the session and returns to sign-in[33m 531[2mms[22m[39m
+ [32m✓[39m src/components/AddressBook.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 5189[2mms[22m[39m
+   [32m✓[39m Address book page [2m(9)[22m
+     [33m[2m✓[22m[39m renders banner, nav link and only the signed-in user’s addresses[33m 661[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an address[33m 1727[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an inline error for an invalid postal code and adds nothing[33m 1173[2mms[22m[39m
+     [33m[2m✓[22m[39m edits an address and persists it[33m 529[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects an edit that blanks a required field[33m 399[2mms[22m[39m
+ [32m✓[39m src/features/bookings/BookingFlow.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 5228[2mms[22m[39m
+   [32m✓[39m booking flow [2m(4)[22m
+     [33m[2m✓[22m[39m books a quote and shows the confirmation page[33m 3240[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an inline error for a missing pickup window and creates nothing[33m 1695[2mms[22m[39m
+[90mstderr[2m | src/features/demo/DemoControlsPanel.test.tsx[2m > [22m[2mDemoControlsPanel[2m > [22m[2mresets data back to the seed state
+[22m[39mAn update to DemoControlsPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoControlsPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32m✓[39m src/features/demo/DemoControlsPanel.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3110[2mms[22m[39m
+   [32m✓[39m DemoControlsPanel [2m(6)[22m
+     [33m[2m✓[22m[39m advances 24 hours (default), then again, appending events and showing feedback[33m 842[2mms[22m[39m
+     [33m[2m✓[22m[39m shows "No change" when nothing became due[33m 335[2mms[22m[39m
+     [33m[2m✓[22m[39m resets data back to the seed state[33m 737[2mms[22m[39m
+   [32m✓[39m DemoControlsPanel raise exception [2m(2)[22m
+     [33m[2m✓[22m[39m raises the chosen exception on the chosen shipment[33m 514[2mms[22m[39m
+ [32m✓[39m src/features/bookings/BookingActions.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 3382[2mms[22m[39m
+   [32m✓[39m booking actions on the shipment detail page [2m(5)[22m
+     [33m[2m✓[22m[39m enables edit and cancel more than 4 hours before pickup[33m 1012[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an inline error for a short reason, then the cancelled status and reason[33m 1424[2mms[22m[39m
+     [33m[2m✓[22m[39m edits pickup contact and window[33m 470[2mms[22m[39m
+ [32m✓[39m src/features/track/TrackPage.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 3535[2mms[22m[39m
+   [32m✓[39m TrackPage [2m(5)[22m
+     [33m[2m✓[22m[39m shows status, last location and timeline, without personal data[33m 1728[2mms[22m[39m
+     [33m[2m✓[22m[39m shows distinct messages for malformed and unknown numbers and no shipment data[33m 447[2mms[22m[39m
+     [33m[2m✓[22m[39m grows the timeline after the simulated clock advances, ending at Delivered[33m 762[2mms[22m[39m
+     [33m[2m✓[22m[39m works signed out through the app routes, with banner and nav[33m 429[2mms[22m[39m
+ [32m✓[39m src/shipments/ShipmentDetailPage.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1931[2mms[22m[39m
+   [32m✓[39m ShipmentDetailPage [2m(7)[22m
+     [33m[2m✓[22m[39m renders all sections for a delivered shipment, newest first[33m 855[2mms[22m[39m
+[90mstderr[2m | src/components/Shell.test.tsx[2m > [22m[2mShell[2m > [22m[2mshows the Simulation banner and navigation at /shipments
+[22m[39mAn update to ShipmentsPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/components/Shell.test.tsx[2m > [22m[2mShell[2m > [22m[2mshows the Simulation banner and navigation at /tracking
+[22m[39mAn update to DemoControlsPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoControlsPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/notifications/notifications.test.tsx[2m > [22m[2mbell and inbox[2m > [22m[2mdispatcher sees only their own notifications; reset clears them
+[22m[39mAn update to NotificationBell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to InboxPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32m✓[39m src/notifications/notifications.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 2014[2mms[22m[39m
+   [32m✓[39m bell and inbox [2m(7)[22m
+     [33m[2m✓[22m[39m shows no badge at zero and a count after raising[33m 705[2mms[22m[39m
+     [33m[2m✓[22m[39m Mark as read updates the bell; Mark all as read clears the rest[33m 370[2mms[22m[39m
+     [33m[2m✓[22m[39m filters by type via select and ?type= deep link; invalid falls back to all[33m 574[2mms[22m[39m
+[90mstderr[2m | src/components/Shell.test.tsx[2m > [22m[2mShell[2m > [22m[2mshows the Simulation banner and navigation at /addresses
+[22m[39mAn update to AddressBook inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32m✓[39m src/components/Shell.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 2398[2mms[22m[39m
+   [32m✓[39m Shell [2m(12)[22m
+     [33m[2m✓[22m[39m keeps the banner and navigation on /signin when signed out[33m 704[2mms[22m[39m
+ [32m✓[39m src/features/track/publicTracking.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m src/auth/auth.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m src/tracking/trackingSimulator.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 141[2mms[22m[39m
+ [32m✓[39m src/features/bookings/cutoff.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/mock/shipmentRepository.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m src/tracking/exceptions.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/mock/fixtures.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/notifications/notificationStore.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/domain/quote.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m src/domain/rateCardValidation.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/features/quotes/quoteFormModel.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/mock/addressBookRepository.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/domain/validation.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/mock/rateCardStore.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m src/features/bookings/bookingActions.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m src/adapters/adapters.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/domain/chargeableWeight.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/shipments/query.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/domain/booking.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/mock/idGenerator.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/features/bookings/createBookingFromQuote.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/shipments/detail.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m34 passed[39m[22m[90m (34)[39m
+[2m      Tests [22m [1m[32m328 passed[39m[22m[90m (328)[39m
+[2m   Start at [22m 10:08:09
+[2m   Duration [22m 115.60s[2m (environment 61%, setup 17%, tests 16%, import 4%, transform 1%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 34 times[39m[2m · 193.28s total, 61% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
