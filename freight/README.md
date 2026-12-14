@@ -26,6 +26,7 @@ pnpm preview   # serve the production build locally
 - `src/auth/` – demo users, `sessionStorage` session helpers, `SessionProvider` and the `useSession` hook.
 - `src/domain/` – pure domain models (Shipment, Package, Party, Address, Booking, Status), validation returning field-level errors, and the chargeable-weight calculator, exported from `src/domain/index.ts`.
 - `src/mock/` – synthetic fixtures (4 carriers, 12 locations, 3 service levels, 15 shipments), a seeded ID generator and an in-memory `ShipmentRepository` with `create`, `update` and `resetDemoData()`. An in-memory per-user address book (`addressBookRepository`: every call is scoped by the owner's username and validated with the domain validators) is also reset by `resetDemoData()`. `rateCardStore` is a mutable, resettable copy of the seed rate card (base rates and fuel surcharge percent) that quotes should read via `rateCardStore.get()`; `resetDemoData()` also resets it. Other mock services belong to later stories.
+- `src/dashboard/` – the Dispatcher-only Dashboard (`/dashboard`): four KPI tiles, a plain-SVG bar chart of shipments by status (with `aria-label`s on bars and an adjacent data table as text alternative) and an exceptions table. `computeDashboardMetrics` is a pure function over repository shipments and tracking events. KPIs: *in transit* = status `in_transit`, `at_customs` or `delayed`; *delivered on time* = share of delivered shipments whose Delivered event is at or before the ETA (`—` when none); *open exceptions* = exception events on shipments not delivered or cancelled; *bookings today* = shipments created on the simulated clock's UTC date.
 - `src/shipments/` – the Shipments page (`/shipments`): status chips, search by reference or consignee, sortable columns and 10-per-page pagination. State lives in the URL query string (`status`, `q`, `sort`, `dir`, `page`); Shippers see only shipments they own, Dispatchers see all. `query.ts` holds the pure parse/serialize/filter logic.
 - `src/notifications/` – the in-app notification store (`createNotificationStore`, shared `demoNotifications`), the header `NotificationBell` and the `/inbox` page (`InboxPage`).
 
@@ -38,7 +39,7 @@ Sign in at `/signin` with one of two fixed, synthetic demo users (simulation onl
 | Shipper | `shipper@demo.test` | `demo-shipper` |
 | Dispatcher | `dispatcher@demo.test` | `demo-dispatcher` |
 
-A successful sign-in routes to Bookings. Any failed attempt shows the same "Invalid email or password" message. The session is kept in `sessionStorage` (survives reload, cleared on sign-out or when the tab closes); the header shows the current user and role with a Sign out button. The `/rates` rate card admin page is Dispatcher-only (Shippers see an access-denied message); other routes do not yet depend on the role.
+A successful sign-in routes to Bookings. Any failed attempt shows the same "Invalid email or password" message. The session is kept in `sessionStorage` (survives reload, cleared on sign-out or when the tab closes); the header shows the current user and role with a Sign out button. The `/rates` rate card admin page is Dispatcher-only (Shippers see an access-denied message); the `/dashboard` page is also Dispatcher-only, but Shippers are redirected to `/shipments` with a message; other routes do not yet depend on the role.
 
 ## Tracking simulator and demo controls
 

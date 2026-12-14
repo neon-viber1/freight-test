@@ -10,6 +10,8 @@ import { TrackPage } from './features/track/TrackPage'
 import { ShipmentsPage } from './shipments/ShipmentsPage'
 import { InboxPage } from './notifications/InboxPage'
 import { TrackingPage } from './features/demo/TrackingPage'
+import { DashboardPage } from './dashboard/DashboardPage'
+import { RequireDispatcherRedirect } from './dashboard/RequireDispatcherRedirect'
 import { QuotesPage } from './features/quotes/QuotesPage'
 
 function routeElement(to: string, label: string) {
@@ -30,9 +32,12 @@ export function App() {
           <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/addresses" element={<AddressBook />} />
-          {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses').map((item) => (
+          {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses' && item.to !== '/dashboard').map((item) => (
             <Route key={item.to} path={item.to} element={routeElement(item.to, item.label)} />
           ))}
+          <Route element={<RequireDispatcherRedirect />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
           <Route element={<RequireRole role="Dispatcher" />}>
             <Route path="/rates" element={<RateCardAdmin />} />
           </Route>
