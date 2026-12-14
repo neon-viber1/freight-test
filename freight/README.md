@@ -23,3 +23,4 @@ pnpm preview   # serve the production build locally
 
 - `src/components/` – navigation shell (Quotes, Bookings, Shipments, Tracking, Dashboard) and the Simulation banner shown on every route.
 - `src/adapters/` – TypeScript interfaces (`ShipmentRepository`, `QuoteService`, `TrackingService`, `Clock`) and shared types, exported from `src/adapters/index.ts`. Mock implementations belong to later stories.
+- `src/domain/` – pure domain models (Shipment, Package, Party, Address, Booking, Status), validation returning field-level errors, and the chargeable-weight calculator, exported from `src/domain/index.ts`.
