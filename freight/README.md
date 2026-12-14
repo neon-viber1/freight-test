@@ -62,3 +62,7 @@ The **Demo controls** panel on the Tracking route advances the simulated time by
 ## Shipment detail
 
 `/shipments/:id` (reachable from the reference links in the shipments list) shows a shipment's Summary, Parties, Packages and a vertical Timeline of tracking events, newest first, each with a status badge. Unknown ids show a "Shipment not found" state with a link back to the list. Shippers can only open their own shipments; anyone else's id shows the same not-found state. Seeded shipments have no structured parties or packages, so the Parties and Packages sections are derived deterministically (synthetic data).
+
+## Public tracking
+
+`/track` is reachable without signing in. Enter a tracking number (a shipment reference such as `REF-001`, case-insensitive) to see its status, last location and event timeline. Only those fields are shown, never consignee or address data. A malformed number and an unknown number show different messages. Code lives in `src/features/track/`.
