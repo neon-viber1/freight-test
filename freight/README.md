@@ -26,6 +26,7 @@ pnpm preview   # serve the production build locally
 - `src/auth/` – demo users, `sessionStorage` session helpers, `SessionProvider` and the `useSession` hook.
 - `src/domain/` – pure domain models (Shipment, Package, Party, Address, Booking, Status), validation returning field-level errors, and the chargeable-weight calculator, exported from `src/domain/index.ts`.
 - `src/mock/` – synthetic fixtures (4 carriers, 12 locations, 3 service levels, 15 shipments), a seeded ID generator and an in-memory `ShipmentRepository` with `create`, `update` and `resetDemoData()`. Other mock services belong to later stories.
+- `src/shipments/` – the Shipments page (`/shipments`): status chips, search by reference or consignee, sortable columns and 10-per-page pagination. State lives in the URL query string (`status`, `q`, `sort`, `dir`, `page`); Shippers see only shipments they own, Dispatchers see all. `query.ts` holds the pure parse/serialize/filter logic.
 
 ## Demo login
 
