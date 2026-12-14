@@ -10,6 +10,7 @@ const LINKS: Record<string, string> = {
   Shipments: '/shipments',
   Tracking: '/tracking',
   Dashboard: '/dashboard',
+  'Address book': '/addresses',
 }
 
 function renderAt(path: string) {
@@ -39,7 +40,7 @@ describe('Shell', () => {
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
 
-  it.each(['/', '/quotes', '/bookings', '/shipments', '/tracking', '/dashboard', '/nope'])(
+  it.each(['/', '/quotes', '/bookings', '/shipments', '/tracking', '/dashboard', '/addresses', '/nope'])(
     'shows the Simulation banner and navigation at %s',
     (path) => {
       renderAt(path)

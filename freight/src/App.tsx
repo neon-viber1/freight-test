@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { AddressBook } from './components/AddressBook'
 import { RequireSession } from './components/RequireSession'
 import { NAV_ITEMS, Shell } from './components/Shell'
 import { SignIn } from './components/SignIn'
@@ -10,7 +11,8 @@ export function App() {
         <Route path="/signin" element={<SignIn />} />
         <Route element={<RequireSession />}>
           <Route index element={<Navigate to="/quotes" replace />} />
-          {NAV_ITEMS.map((item) => (
+          <Route path="/addresses" element={<AddressBook />} />
+          {NAV_ITEMS.filter((item) => item.to !== '/addresses').map((item) => (
             <Route key={item.to} path={item.to} element={<h1>{item.label}</h1>} />
           ))}
         </Route>
