@@ -79,3 +79,22 @@ ol.timeline li.timeline-exception .badge { background: #b42318; color: #fff; }
 .status-chart table { margin-top: 0.5rem; max-width: 24rem; }
 .status-chart caption { text-align: left; font-weight: 600; padding: 0.25rem 0; }
 @media (max-width: 40rem) { .kpi-tiles { grid-template-columns: repeat(2, 1fr); } }
+
+.action-reason { margin: 0.5rem 0 0; color: #5b6472; font-size: 0.875rem; }
+.field-error { margin: 0.25rem 0 0; color: #b42318; font-size: 0.875rem; }
+
+/* Accessibility: skip link, focus styles, responsive navigation */
+.skip-link { position: absolute; left: 0.5rem; top: -4rem; z-index: 10; background: #fff; color: #0b2545; padding: 0.5rem 1rem; border: 2px solid #0b2545; border-radius: 4px; }
+.skip-link:focus { top: 0.5rem; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid #1d6fe0; outline-offset: 2px; }
+.shell-header a:focus-visible, .shell-header button:focus-visible { outline-color: #ffd166; }
+main:focus { outline: none; }
+.nav-toggle { display: none; }
+@media (max-width: 639px) {
+  .nav-toggle { display: inline-block; }
+  .shell-header nav { display: none; flex-basis: 100%; order: 3; }
+  .shell-header nav[data-open='true'] { display: block; }
+  .shell-header nav ul { flex-direction: column; gap: 0.5rem; }
+  .session-user { margin-left: 0; }
+  .quote-form .field { max-width: none; }
+}

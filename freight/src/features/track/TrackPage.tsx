@@ -17,6 +17,8 @@ export function TrackPage({ repository = mockShipmentRepository, tracking = demo
   const [value, setValue] = useState('')
   const [result, setResult] = useState<TrackingLookupResult | undefined>()
 
+  const invalid = result?.kind === 'malformed' || result?.kind === 'not-found'
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setResult(await lookupTracking(value, repository, tracking))
@@ -27,11 +29,17 @@ export function TrackPage({ repository = mockShipmentRepository, tracking = demo
       <h1>Track a shipment</h1>
       <form onSubmit={onSubmit}>
         <label htmlFor="tracking-number">Tracking number</label>{' '}
-        <input id="tracking-number" value={value} onChange={(e) => setValue(e.target.value)} />{' '}
+        <input
+          id="tracking-number"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          aria-invalid={invalid}
+          aria-describedby={invalid ? 'tracking-number-error' : undefined}
+        />{' '}
         <button type="submit">Track</button>
       </form>
-      {result?.kind === 'malformed' && <p role="alert">{MALFORMED_MESSAGE}</p>}
-      {result?.kind === 'not-found' && <p role="alert">{NOT_FOUND_MESSAGE}</p>}
+      {result?.kind === 'malformed' && <p id="tracking-number-error" role="alert">{MALFORMED_MESSAGE}</p>}
+      {result?.kind === 'not-found' && <p id="tracking-number-error" role="alert">{NOT_FOUND_MESSAGE}</p>}
       {result?.kind === 'found' && (
         <section aria-label="Tracking result">
           <h2>{result.data.trackingNumber}</h2>
