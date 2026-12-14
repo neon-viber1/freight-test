@@ -27,6 +27,9 @@ export function Shell() {
                 <NavLink to={item.to}>{item.label}</NavLink>
               </li>
             ))}
+            <li>
+              <NavLink to="/track">Track a shipment</NavLink>
+            </li>
           </ul>
         </nav>
         {user && (

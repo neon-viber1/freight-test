@@ -3,6 +3,7 @@ import { AddressBook } from './components/AddressBook'
 import { RequireSession } from './components/RequireSession'
 import { NAV_ITEMS, Shell } from './components/Shell'
 import { SignIn } from './components/SignIn'
+import { TrackPage } from './features/track/TrackPage'
 import { ShipmentsPage } from './shipments/ShipmentsPage'
 import { TrackingPage } from './features/demo/TrackingPage'
 
@@ -11,6 +12,7 @@ export function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="/signin" element={<SignIn />} />
+        <Route path="/track" element={<TrackPage />} />
         <Route element={<RequireSession />}>
           <Route index element={<Navigate to="/quotes" replace />} />
           <Route path="/shipments" element={<ShipmentsPage />} />
