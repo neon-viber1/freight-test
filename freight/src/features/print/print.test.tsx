@@ -92,12 +92,12 @@ describe('print routes', () => {
 })
 
 describe('detail page actions', () => {
-  it('links to both print pages in a new tab', async () => {
+  it('links to both print pages in the same tab so the sessionStorage session is kept', async () => {
     await renderAt('/shipments/shp-007')
     await screen.findByRole('heading', { level: 1, name: 'REF-007' })
     const label = screen.getByRole('link', { name: 'Print label' })
     expect(label).toHaveAttribute('href', '/shipments/shp-007/label')
-    expect(label).toHaveAttribute('target', '_blank')
+    expect(label).not.toHaveAttribute('target')
     expect(screen.getByRole('link', { name: 'Print bill of lading' })).toHaveAttribute('href', '/shipments/shp-007/bill-of-lading')
   })
 })
@@ -109,5 +109,14 @@ describe('print stylesheet', () => {
     expect(media).toMatch(/\.no-print\s*{\s*display:\s*none\s*!important/)
     expect(css).toMatch(/@page label\s*{\s*size:\s*100mm 150mm/)
     expect(css).toMatch(/@page bol\s*{\s*size:\s*A4/)
+  })
+  it('keeps the printed bill of lading inside the A4 page margins', () => {
+    const css = readFileSync('src/features/print/print.css', 'utf8')
+    const margin = Number(/@page bol\s*{[^}]*margin:\s*(\d+)mm/.exec(css)![1])
+    const rule = /@media print[\s\S]*\.print-bol\s*{([^}]*)}/.exec(css)![1]
+    const width = Number(/(?:^|[\s;])width:\s*(\d+)mm/.exec(rule)![1])
+    const height = Number(/(?:^|[\s;])height:\s*(\d+)mm/.exec(rule)![1])
+    expect(width).toBeLessThanOrEqual(210 - 2 * margin)
+    expect(height).toBeLessThanOrEqual(297 - 2 * margin)
   })
 })

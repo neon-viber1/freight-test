@@ -62,8 +62,8 @@ export function ShipmentDetailPage() {
       <p><Link to="/shipments">Back to shipments</Link></p>
       <h1>{s.reference}</h1>
       <p className="no-print print-actions">
-        <a href={`/shipments/${encodeURIComponent(s.id)}/label`} target="_blank" rel="noopener noreferrer">Print label</a>{' '}
-        <a href={`/shipments/${encodeURIComponent(s.id)}/bill-of-lading`} target="_blank" rel="noopener noreferrer">Print bill of lading</a>
+        <Link to={`/shipments/${encodeURIComponent(s.id)}/label`}>Print label</Link>{' '}
+        <Link to={`/shipments/${encodeURIComponent(s.id)}/bill-of-lading`}>Print bill of lading</Link>
       </p>
 
       <section aria-labelledby="sd-summary">

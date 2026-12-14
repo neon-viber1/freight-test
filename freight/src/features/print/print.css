@@ -36,5 +36,5 @@
   .shell main { padding: 0; }
   .print-page { margin: 0; box-shadow: none; break-after: avoid; }
   .print-label { height: 150mm; }
-  .print-bol { height: 297mm; }
+  .print-bol { width: 186mm; height: 272mm; min-height: 0; padding: 0; }
 }
