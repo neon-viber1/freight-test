@@ -1,0 +1,24 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { RequireSession } from './components/RequireSession'
+import { NAV_ITEMS, Shell } from './components/Shell'
+import { SignIn } from './components/SignIn'
+import { TrackPage } from './features/track/TrackPage'
+import { TrackingPage } from './features/demo/TrackingPage'
+
+export function App() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/track" element={<TrackPage />} />
+        <Route element={<RequireSession />}>
+          <Route index element={<Navigate to="/quotes" replace />} />
+          {NAV_ITEMS.map((item) => (
+            <Route key={item.to} path={item.to} element={item.to === '/tracking' ? <TrackingPage /> : <h1>{item.label}</h1>} />
+          ))}
+        </Route>
+        <Route path="*" element={<h1>Not found</h1>} />
+      </Route>
+    </Routes>
+  )
+}
