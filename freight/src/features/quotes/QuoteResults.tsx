@@ -7,7 +7,7 @@ export interface LevelQuote {
   quote: RateQuote
 }
 
-export function QuoteResults({ results, fuelPercent, laneError }: { results: LevelQuote[] | null; fuelPercent: number; laneError: string | null }) {
+export function QuoteResults({ results, fuelPercent, laneError, onBook }: { results: LevelQuote[] | null; fuelPercent: number; laneError: string | null; onBook?: (r: LevelQuote) => void }) {
   return (
     <section className="quote-results" aria-labelledby="quote-results-heading">
       <h2 id="quote-results-heading">Results</h2>
@@ -21,7 +21,7 @@ export function QuoteResults({ results, fuelPercent, laneError }: { results: Lev
           {[...results]
             .sort((a, b) => a.quote.total.minor - b.quote.total.minor)
             .map((r) => (
-              <QuoteCard key={r.serviceLevel} {...r} fuelPercent={fuelPercent} />
+              <QuoteCard key={r.serviceLevel} {...r} fuelPercent={fuelPercent} onBook={onBook && (() => onBook(r))} />
             ))}
         </ul>
       )}
