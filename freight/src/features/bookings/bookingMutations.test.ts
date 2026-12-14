@@ -1,5 +1,5 @@
 import { createMockBookingRepository, createMockShipmentRepository } from '../../mock'
-import { cancelBooking, editBooking } from './bookingActions'
+import { cancelBooking, editBooking } from './bookingMutations'
 import { CUTOFF_MS, REASON_CANCELLED, REASON_CUTOFF } from './cutoff'
 
 const P = Date.parse('2026-03-10T12:00:00.000Z')

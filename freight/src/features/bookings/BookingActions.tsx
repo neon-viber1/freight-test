@@ -3,8 +3,8 @@ import type { FormEvent } from 'react'
 import type { Clock } from '../../adapters'
 import type { BookingRecord } from '../../domain'
 import type { MockShipment } from '../../mock'
-import { editBooking, cancelBooking } from './bookingActions'
-import type { BookingActionDeps } from './bookingActions'
+import { editBooking, cancelBooking } from './bookingMutations'
+import type { BookingActionDeps } from './bookingMutations'
 import { getBookingActionState } from './cutoff'
 
 const pad = (n: number) => String(n).padStart(2, '0')

@@ -12,6 +12,8 @@ import { ShippingLabelPage } from './features/print/ShippingLabel'
 import { BillOfLadingPage } from './features/print/BillOfLading'
 import { InboxPage } from './notifications/InboxPage'
 import { TrackingPage } from './features/demo/TrackingPage'
+import { DashboardPage } from './dashboard/DashboardPage'
+import { RequireDispatcherRedirect } from './dashboard/RequireDispatcherRedirect'
 import { QuotesPage } from './features/quotes/QuotesPage'
 import { BookingReviewPage } from './features/bookings/BookingReviewPage'
 import { BookingConfirmationPage } from './features/bookings/BookingConfirmationPage'
@@ -43,9 +45,12 @@ export function App() {
           <Route path="/shipments/:id/bill-of-lading" element={<BillOfLadingPage />} />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/addresses" element={<AddressBook />} />
-          {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses').map((item) => (
+          {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses' && item.to !== '/dashboard').map((item) => (
             <Route key={item.to} path={item.to} element={routeElement(item.to, item.label)} />
           ))}
+          <Route element={<RequireDispatcherRedirect />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
           <Route element={<RequireRole role="Dispatcher" />}>
             <Route path="/rates" element={<RateCardAdmin />} />
           </Route>

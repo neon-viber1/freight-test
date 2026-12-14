@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useSession, type SessionUser } from '../auth'
 import { mockShipmentRepository, type MockShipment } from '../mock'
 import {
@@ -18,6 +18,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
 export function ShipmentsPage() {
   const { user } = useSession()
   const [params, setParams] = useSearchParams()
+  const notice = (useLocation().state as { message?: string } | null)?.message
   const [shipments, setShipments] = useState<MockShipment[] | null>(null)
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export function ShipmentsPage() {
   return (
     <section>
       <h1>Shipments</h1>
+      {notice && <p role="alert">{notice}</p>}
       {!user || shipments === null ? (
         <p aria-busy="true">Loading shipments…</p>
       ) : (

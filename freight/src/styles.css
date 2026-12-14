@@ -71,6 +71,15 @@ ol.timeline li { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: cent
 ol.timeline li.timeline-exception { background: #fff1f0; border-left: 4px solid #b42318; padding-left: 0.5rem; margin-left: -0.75rem; }
 ol.timeline li.timeline-exception .badge { background: #b42318; color: #fff; }
 .raise-exception { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+
+.kpi-tiles { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.kpi-tile { display: flex; flex-direction: column; gap: 0.25rem; border: 1px solid #d0d7e2; border-radius: 4px; padding: 0.75rem 1rem; }
+.kpi-label { font-size: 0.875rem; color: #44526b; }
+.kpi-value { font-size: 2rem; color: #0b2545; }
+.status-chart table { margin-top: 0.5rem; max-width: 24rem; }
+.status-chart caption { text-align: left; font-weight: 600; padding: 0.25rem 0; }
+@media (max-width: 40rem) { .kpi-tiles { grid-template-columns: repeat(2, 1fr); } }
+
 .action-reason { margin: 0.5rem 0 0; color: #5b6472; font-size: 0.875rem; }
 .field-error { margin: 0.25rem 0 0; color: #b42318; font-size: 0.875rem; }
 
