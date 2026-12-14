@@ -50,3 +50,9 @@ table.shipments th[aria-sort='descending'] button::after { content: ' ▼'; }
 .address-list li { border: 1px solid #d0d7e2; border-radius: 4px; padding: 0.75rem; }
 .address-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .address-confirm { border: 1px solid #b42318; padding: 0.75rem; margin-top: 1rem; max-width: 24rem; }
+.badge { display: inline-block; background: #e6ecf5; color: #0b2545; border-radius: 0.25rem; padding: 0.125rem 0.5rem; font-weight: 600; font-size: 0.875rem; }
+.shipment-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+.shipment-detail dt { font-weight: 600; }
+.shipment-detail dd { margin: 0; }
+ol.timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid #d5dbe6; }
+ol.timeline li { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 0.5rem 0; }
