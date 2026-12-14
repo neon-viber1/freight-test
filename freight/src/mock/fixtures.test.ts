@@ -23,4 +23,12 @@ describe('fixtures', () => {
       expect(serviceLevels).toContain(s.serviceLevel)
     }
   })
+  it('gives every shipment an eta, consignee and owner', () => {
+    for (const s of shipments) {
+      expect(Number.isNaN(Date.parse(s.eta!))).toBe(false)
+      expect(s.consignee).toBeTruthy()
+      expect(s.ownerUsername).toBeTruthy()
+    }
+    expect(shipments.filter((s) => s.ownerUsername === 'shipper@demo.test')).toHaveLength(5)
+  })
 })

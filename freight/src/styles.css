@@ -33,3 +33,20 @@ main { padding: 1rem; }
 .signin { display: flex; flex-direction: column; gap: 0.75rem; max-width: 20rem; }
 .signin label { display: flex; flex-direction: column; gap: 0.25rem; }
 .form-error { color: #b42318; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.chip { border: 1px solid #0b2545; background: #fff; border-radius: 1rem; padding: 0.25rem 0.75rem; cursor: pointer; }
+.chip[aria-pressed='true'] { background: #0b2545; color: #fff; }
+.search { display: flex; flex-direction: column; gap: 0.25rem; max-width: 20rem; margin-bottom: 0.75rem; }
+table.shipments { border-collapse: collapse; width: 100%; }
+table.shipments th, table.shipments td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #d5dbe6; }
+table.shipments th button { font: inherit; font-weight: 600; background: none; border: 0; cursor: pointer; padding: 0; }
+table.shipments th[aria-sort='ascending'] button::after { content: ' ▲'; }
+table.shipments th[aria-sort='descending'] button::after { content: ' ▼'; }
+.pagination { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.empty { padding: 1rem 0; }
+.address-form { display: flex; flex-direction: column; gap: 0.75rem; max-width: 24rem; margin: 1rem 0; }
+.address-form label, .address-picker { display: flex; flex-direction: column; gap: 0.25rem; }
+.address-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.address-list li { border: 1px solid #d0d7e2; border-radius: 4px; padding: 0.75rem; }
+.address-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.address-confirm { border: 1px solid #b42318; padding: 0.75rem; margin-top: 1rem; max-width: 24rem; }

@@ -7,6 +7,7 @@ export const NAV_ITEMS = [
   { label: 'Shipments', to: '/shipments' },
   { label: 'Tracking', to: '/tracking' },
   { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Address book', to: '/addresses' },
 ] as const
 
 export function Shell() {
