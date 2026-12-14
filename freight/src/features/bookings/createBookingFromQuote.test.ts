@@ -1,20 +1,22 @@
 import { createMockBookingRepository, createMockShipmentRepository, resetDemoData, mockBookingRepository } from '../../mock'
-import type { SelectedQuote } from './createBookingFromQuote'
+import type { BookingSubmission, SelectedQuote } from './createBookingFromQuote'
 import { createBookingFromQuote } from './createBookingFromQuote'
-import type { BookingInput } from '../../domain'
+import type { GoodsDeclarationInput } from '../../domain'
 
 const clock = { now: () => new Date('2026-06-10T12:00:00.000Z') }
-const input: BookingInput = {
+const goods: GoodsDeclarationInput = { category: 'Electronics', hsCode: '847130', declaredValue: 1000, currency: 'EUR' }
+const input: BookingSubmission = {
+  goods,
   shipperReference: 'PO-1',
   contactName: 'Ada',
   contactPhoneOrEmail: 'ada@example.test',
   pickupStart: '2026-06-15T09:00:00.000Z',
   pickupEnd: '2026-06-15T12:00:00.000Z',
 }
-const makeSelected = (): SelectedQuote => ({
+const makeSelected = (serviceLevel = 'Standard'): SelectedQuote => ({
   origin: 'Rotterdam',
   destination: 'Hamburg',
-  serviceLevel: 'Standard',
+  serviceLevel,
   quote: {
     lines: [
       { code: 'base', amount: { minor: 1200, currency: 'EUR' } },
@@ -99,5 +101,53 @@ describe('createBookingFromQuote', () => {
     const first = await createBookingFromQuote(deps, makeSelected(), input)
     expect(first.ok && first.booking.reference).toBe('FRT-000001')
     resetDemoData()
+  })
+
+  it('stores a valid goods declaration on the booking', async () => {
+    const deps = setup()
+    const r = await createBookingFromQuote(deps, makeSelected(), input)
+    expect(r.ok && r.booking.goodsDeclaration).toEqual(goods)
+    const stored = await deps.bookings.getByReference('FRT-000001')
+    expect(stored?.goodsDeclaration).toEqual(goods)
+  })
+
+  it('stores the UN number for Dangerous goods on Standard service', async () => {
+    const deps = setup()
+    const dg = { ...goods, category: 'Dangerous goods', unNumber: 'UN1203' }
+    const r = await createBookingFromQuote(deps, makeSelected(), { ...input, goods: dg })
+    expect(r.ok && r.booking.goodsDeclaration).toEqual(dg)
+  })
+
+  it('does not store a UN number on a non-dangerous category', async () => {
+    const deps = setup()
+    const r = await createBookingFromQuote(deps, makeSelected(), { ...input, goods: { ...goods, unNumber: 'UN1203' } })
+    expect(r.ok && r.booking.goodsDeclaration).toEqual(goods)
+  })
+
+  it.each([
+    ['bad HS code', { ...goods, hsCode: '12345' }, 'Standard', 'HS code must be 6 to 10 digits.'],
+    ['Dangerous goods without UN number', { ...goods, category: 'Dangerous goods' }, 'Standard', 'Dangerous goods require a UN number.'],
+    ['Dangerous goods on Economy', { ...goods, category: 'Dangerous goods', unNumber: 'UN1203' }, 'Economy', 'Dangerous goods cannot be shipped with Economy service.'],
+    ['Perishables on Standard', { ...goods, category: 'Perishables' }, 'Standard', 'Perishables require Express service.'],
+  ])('rejects %s with no writes and no reference consumed', async (_n, bad, level, message) => {
+    const deps = setup()
+    const shipmentsBefore = (await deps.shipments.list()).length
+    const r = await createBookingFromQuote(deps, makeSelected(level), { ...input, goods: bad })
+    expect(r.ok).toBe(false)
+    expect(!r.ok && r.errors.map((e) => e.message)).toEqual([message])
+    expect(await deps.bookings.list()).toHaveLength(0)
+    expect(await deps.shipments.list()).toHaveLength(shipmentsBefore)
+    const next = await createBookingFromQuote(deps, makeSelected(), input)
+    expect(next.ok && next.booking.reference).toBe('FRT-000001')
+  })
+
+  it('accepts Perishables on Express', async () => {
+    const r = await createBookingFromQuote(setup(), makeSelected('Express'), { ...input, goods: { ...goods, category: 'Perishables' } })
+    expect(r.ok).toBe(true)
+  })
+
+  it('reports contact and goods errors together', async () => {
+    const r = await createBookingFromQuote(setup(), makeSelected(), { ...input, contactName: '', goods: { ...goods, hsCode: '' } })
+    expect(!r.ok && r.errors.map((e) => e.field)).toEqual(['contactName', 'hsCode'])
   })
 })

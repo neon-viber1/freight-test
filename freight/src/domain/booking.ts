@@ -1,4 +1,5 @@
 import type { Money } from '../adapters/types'
+import type { GoodsDeclaration } from './goods'
 import type { QuoteLine } from './quote'
 import type { FieldError, ValidationResult } from './types'
 
@@ -36,6 +37,8 @@ export interface BookingRecord {
   pickupContact: PickupContact
   pickupWindow: PickupWindow
   frozenPrice: FrozenPrice
+  /** Validated declared contents. */
+  goodsDeclaration: GoodsDeclaration
   origin: string
   destination: string
   serviceLevel: string

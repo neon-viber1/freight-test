@@ -2,18 +2,29 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { Clock } from '../../adapters'
+import { GOODS_CATEGORIES } from '../../domain'
 import type { BookingInput } from '../../domain'
 import { mockBookingRepository, mockShipmentRepository } from '../../mock'
 import { useSession } from '../../auth'
 import { formatMoney } from '../quotes/formatMoney'
 import { createBookingFromQuote } from './createBookingFromQuote'
-import type { BookingDeps, SelectedQuote } from './createBookingFromQuote'
+import type { BookingDeps, BookingSubmission, SelectedQuote } from './createBookingFromQuote'
 import '../quotes/quotes.css'
 
 const systemClock: Clock = { now: () => new Date() }
 const defaultDeps = (clock: Clock): BookingDeps => ({ shipments: mockShipmentRepository, bookings: mockBookingRepository, clock })
 
+/** Goods fields as typed; the value is converted to a number on submit. */
+interface GoodsForm {
+  category: string
+  hsCode: string
+  declaredValue: string
+  currency: string
+  unNumber: string
+}
+
 const EMPTY: BookingInput = { shipperReference: '', contactName: '', contactPhoneOrEmail: '', pickupStart: '', pickupEnd: '' }
+const EMPTY_GOODS: GoodsForm = { category: 'General', hsCode: '', declaredValue: '', currency: 'EUR', unNumber: '' }
 
 /** Which input receives focus for each error field. */
 const FOCUS_ID: Record<string, string> = {
@@ -21,14 +32,23 @@ const FOCUS_ID: Record<string, string> = {
   contactName: 'booking-contactName',
   contactPhoneOrEmail: 'booking-contactPhoneOrEmail',
   pickupWindow: 'booking-pickupStart',
+  goodsCategory: 'booking-goodsCategory',
+  hsCode: 'booking-hsCode',
+  declaredValue: 'booking-declaredValue',
+  currency: 'booking-currency',
+  unNumber: 'booking-unNumber',
 }
-const ORDER = ['shipperReference', 'contactName', 'contactPhoneOrEmail', 'pickupWindow']
+const ORDER = [
+  'shipperReference', 'contactName', 'contactPhoneOrEmail', 'pickupWindow',
+  'goodsCategory', 'hsCode', 'declaredValue', 'currency', 'unNumber',
+]
 
 export function BookingReviewPage({ clock = systemClock, deps }: { clock?: Clock; deps?: BookingDeps }) {
   const selected = (useLocation().state as { selected?: SelectedQuote } | null)?.selected
   const navigate = useNavigate()
   const { user } = useSession()
   const [form, setForm] = useState<BookingInput>(EMPTY)
+  const [goods, setGoods] = useState<GoodsForm>(EMPTY_GOODS)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const inFlight = useRef(false)
@@ -44,13 +64,25 @@ export function BookingReviewPage({ clock = systemClock, deps }: { clock?: Clock
 
   const set = (patch: Partial<BookingInput>) => setForm({ ...form, ...patch })
 
+  const setGood = (patch: Partial<GoodsForm>) => setGoods({ ...goods, ...patch })
+
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (inFlight.current) return
     inFlight.current = true
     setSubmitting(true)
     try {
-      const result = await createBookingFromQuote(deps ?? defaultDeps(clock), selected, form, user?.username)
+      const submission: BookingSubmission = {
+        ...form,
+        goods: {
+          category: goods.category,
+          hsCode: goods.hsCode,
+          declaredValue: goods.declaredValue.trim() === '' ? NaN : Number(goods.declaredValue),
+          currency: goods.currency,
+          unNumber: goods.unNumber,
+        },
+      }
+      const result = await createBookingFromQuote(deps ?? defaultDeps(clock), selected, submission, user?.username)
       if (!result.ok) {
         const next: Record<string, string> = {}
         for (const err of result.errors) next[err.field] = err.message
@@ -77,6 +109,25 @@ export function BookingReviewPage({ clock = systemClock, deps }: { clock?: Clock
         aria-invalid={Boolean(errors[name])}
         aria-describedby={errors[name] ? `booking-${name}-error` : undefined}
         onChange={(e) => set({ [name]: e.target.value })}
+      />
+      {errors[name] && (
+        <p id={`booking-${name}-error`} role="alert" className="form-error">
+          {errors[name]}
+        </p>
+      )}
+    </div>
+  )
+
+  const goodsField = (name: 'hsCode' | 'declaredValue' | 'currency' | 'unNumber', label: string) => (
+    <div className="field">
+      <label htmlFor={`booking-${name}`}>{label}</label>
+      <input
+        id={`booking-${name}`}
+        type="text"
+        value={goods[name]}
+        aria-invalid={Boolean(errors[name])}
+        aria-describedby={errors[name] ? `booking-${name}-error` : undefined}
+        onChange={(e) => setGood({ [name]: e.target.value })}
       />
       {errors[name] && (
         <p id={`booking-${name}-error`} role="alert" className="form-error">
@@ -125,6 +176,32 @@ export function BookingReviewPage({ clock = systemClock, deps }: { clock?: Clock
             </p>
           )}
         </div>
+        <fieldset>
+          <legend>Declared contents</legend>
+          <div className="field">
+            <label htmlFor="booking-goodsCategory">Goods category</label>
+            <select
+              id="booking-goodsCategory"
+              value={goods.category}
+              aria-invalid={Boolean(errors.goodsCategory)}
+              aria-describedby={errors.goodsCategory ? 'booking-goodsCategory-error' : undefined}
+              onChange={(e) => setGood({ category: e.target.value })}
+            >
+              {GOODS_CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+            {errors.goodsCategory && (
+              <p id="booking-goodsCategory-error" role="alert" className="form-error">
+                {errors.goodsCategory}
+              </p>
+            )}
+          </div>
+          {goodsField('hsCode', 'HS code')}
+          {goodsField('declaredValue', 'Declared value')}
+          {goodsField('currency', 'Currency')}
+          {goods.category === 'Dangerous goods' && goodsField('unNumber', 'UN number')}
+        </fieldset>
         <button type="submit" disabled={submitting}>
           Confirm booking
         </button>

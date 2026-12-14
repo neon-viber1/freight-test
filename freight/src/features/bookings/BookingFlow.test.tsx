@@ -29,6 +29,11 @@ async function quoteAndBook(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Book this quote (Standard)' }))
 }
 
+async function fillGoods(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText('HS code'), '847130')
+  await user.type(screen.getByLabelText('Declared value'), '1000')
+}
+
 beforeEach(() => {
   window.sessionStorage.clear()
   window.sessionStorage.setItem(
@@ -50,6 +55,7 @@ describe('booking flow', () => {
     await user.type(screen.getByLabelText('Shipper reference'), 'PO-77')
     await user.type(screen.getByLabelText('Pickup contact name'), 'Ada Example')
     await user.type(screen.getByLabelText('Pickup contact phone or email'), 'ada@example.test')
+    await fillGoods(user)
     await user.type(screen.getByLabelText('Pickup window start'), fmt(start))
     await user.type(screen.getByLabelText('Pickup window end'), fmt(end))
     await user.click(screen.getByRole('button', { name: 'Confirm booking' }))
@@ -62,6 +68,7 @@ describe('booking flow', () => {
 
     const [booking] = await mockBookingRepository.list()
     expect(booking.frozenPrice.total.minor).toBe(1344)
+    expect(booking.goodsDeclaration).toEqual({ category: 'General', hsCode: '847130', declaredValue: 1000, currency: 'EUR' })
     expect((await mockShipmentRepository.getById(booking.shipmentId))?.status).toBe('booked')
   })
 
@@ -72,6 +79,7 @@ describe('booking flow', () => {
     await user.type(screen.getByLabelText('Shipper reference'), 'PO-77')
     await user.type(screen.getByLabelText('Pickup contact name'), 'Ada Example')
     await user.type(screen.getByLabelText('Pickup contact phone or email'), 'ada@example.test')
+    await fillGoods(user)
     await user.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
     const alert = await screen.findByRole('alert')
@@ -81,6 +89,38 @@ describe('booking flow', () => {
     expect(startInput).toHaveAccessibleDescription('Pickup window is required')
     expect(screen.getByLabelText('Shipper reference')).toHaveValue('PO-77')
     expect(await mockBookingRepository.list()).toHaveLength(0)
+  })
+
+  it('shows inline goods errors, focuses the first one and creates nothing', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await quoteAndBook(user)
+    await user.type(screen.getByLabelText('Shipper reference'), 'PO-77')
+    await user.type(screen.getByLabelText('Pickup contact name'), 'Ada Example')
+    await user.type(screen.getByLabelText('Pickup contact phone or email'), 'ada@example.test')
+    await user.type(screen.getByLabelText('Pickup window start'), fmt(start))
+    await user.type(screen.getByLabelText('Pickup window end'), fmt(end))
+    await user.selectOptions(screen.getByLabelText('Goods category'), 'Perishables')
+    await user.type(screen.getByLabelText('HS code'), '12345')
+    await user.click(screen.getByRole('button', { name: 'Confirm booking' }))
+
+    const category = screen.getByLabelText('Goods category')
+    expect(category).toHaveFocus()
+    expect(category).toHaveAccessibleDescription('Perishables require Express service.')
+    expect(screen.getByLabelText('HS code')).toHaveAccessibleDescription('HS code must be 6 to 10 digits.')
+    expect(screen.getByLabelText('Declared value')).toHaveAccessibleDescription('Declared value must be greater than 0.')
+    expect(screen.getByLabelText('HS code')).toHaveValue('12345')
+    expect(await mockBookingRepository.list()).toHaveLength(0)
+  })
+
+  it('asks for a UN number only for Dangerous goods', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await quoteAndBook(user)
+    expect(screen.queryByLabelText('UN number')).not.toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText('Goods category'), 'Dangerous goods')
+    await user.click(screen.getByRole('button', { name: 'Confirm booking' }))
+    expect(screen.getByLabelText('UN number')).toHaveAccessibleDescription('Dangerous goods require a UN number.')
   })
 
   it('tells the user to go back to Quotes when no quote was selected', () => {
@@ -103,6 +143,7 @@ describe('booking confirmation ownership', () => {
       shipperReference: 'PO-1',
       pickupContact: { name: 'Ada', phoneOrEmail: 'ada@example.test' },
       pickupWindow: { start: start.toISOString(), end: end.toISOString() },
+      goodsDeclaration: { category: 'General', hsCode: '847130', declaredValue: 1000, currency: 'EUR' },
       frozenPrice: { lines: [], total: { minor: 100, currency: 'EUR' } },
       origin: 'Rotterdam',
       destination: 'Hamburg',
