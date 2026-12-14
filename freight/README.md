@@ -15,9 +15,12 @@ Run from this `freight/` directory:
 pnpm install   # install dependencies
 pnpm dev       # start the Vite dev server
 pnpm test      # run the Vitest suite once
+pnpm e2e       # run the Playwright end-to-end journeys (headless Chromium)
 pnpm build     # type-check (tsc -b) and build to dist/
 pnpm preview   # serve the production build locally
 ```
+
+See [RUNBOOK.md](RUNBOOK.md) for the demo script, roles, data reset and how to run the end-to-end tests.
 
 ## Layout
 
