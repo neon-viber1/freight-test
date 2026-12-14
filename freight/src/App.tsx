@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { AddressBook } from './components/AddressBook'
 import { RequireSession } from './components/RequireSession'
 import { NAV_ITEMS, Shell } from './components/Shell'
 import { SignIn } from './components/SignIn'
 import { ShipmentsPage } from './shipments/ShipmentsPage'
+import { TrackingPage } from './features/demo/TrackingPage'
 
 export function App() {
   return (
@@ -12,8 +14,9 @@ export function App() {
         <Route element={<RequireSession />}>
           <Route index element={<Navigate to="/quotes" replace />} />
           <Route path="/shipments" element={<ShipmentsPage />} />
-          {NAV_ITEMS.filter((item) => item.to !== '/shipments').map((item) => (
-            <Route key={item.to} path={item.to} element={<h1>{item.label}</h1>} />
+          <Route path="/addresses" element={<AddressBook />} />
+          {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses').map((item) => (
+            <Route key={item.to} path={item.to} element={item.to === '/tracking' ? <TrackingPage /> : <h1>{item.label}</h1>} />
           ))}
         </Route>
         <Route path="*" element={<h1>Not found</h1>} />
