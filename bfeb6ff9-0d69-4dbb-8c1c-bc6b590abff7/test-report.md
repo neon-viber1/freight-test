@@ -1,0 +1,19 @@
+All commands were run with CLAUDECODE and AI_AGENT unset. `pnpm install` then `pnpm test`: 11 files and 112 tests pass, including Shell, SignIn, auth, mock, domain and adapters. `pnpm vitest run src/mock/addressBookRepository.test.ts`: 12 passed. `pnpm vitest run src/components/AddressBook.test.tsx`: 11 passed. `pnpm build` (tsc -b and vite build) succeeded. I did not run the suites before the change. A first run of the full suite had one failure in my own new test (it counted nav list items); I fixed the test and the re-run was green. I also ran the real app with vite and captured screenshots in headless Chromium. I did not check CI configuration or the Node version in use.
+
+1. From freight/, run `pnpm install` then `pnpm test` and confirm the existing suites (Shell, SignIn, auth, mock, domain, adapters) still pass before and after the change; question to answer: does the adapters type-only index test still pass?
+passed: `pnpm install` then `pnpm test` in freight/: 11 files and 112 tests pass, including adapters.test.ts, so the adapters index is still type-only. The baseline suite was not run before my edits.
+
+2. Run `pnpm vitest run src/mock/addressBookRepository.test.ts`: tests for list/getById/create/update/delete, per-user isolation (user A cannot get, update or delete user B's id; list returns only own), validation rejection on create and update (postalCode '12$45', blank street, blank label), immutability of returned copies, and resetDemoData restoring the seed and id sequence.
+passed: `pnpm vitest run src/mock/addressBookRepository.test.ts`: 12 passed. Covers list/get/create/update/delete, cross-user get/update/delete, validation rejection on create and update (postal code '12$45', blank street, blank label, blank name, bad kind), immutability of returned copies, and reset of the seed and id sequence.
+
+3. Run `pnpm vitest run src/components/AddressBook.test.tsx` (render within MemoryRouter + SessionProvider with sessionStorage seeded as in Shell.test.tsx, calling resetDemoData() in beforeEach): list shows own entries only, create success, create with invalid postal code shows an inline error and adds nothing, edit persists, Delete then Cancel keeps the row, Delete then Confirm removes it, 'Use' action, switching users shows different data, AddressPicker kind filter.
+passed: `pnpm vitest run src/components/AddressBook.test.tsx`: 11 passed. Covers own-entries-only list, the other user's different list, create, invalid postal code showing an inline alert and adding nothing, edit, blanking a field on edit, Delete then Cancel keeping the row, Confirm delete removing it, the Use action, and the AddressPicker kind filter and user scoping.
+
+4. Run `pnpm build` in freight/ to confirm tsc -b and vite build succeed (no unused locals/params).
+passed: `pnpm build` (tsc -b and vite build) succeeded; 43 modules transformed.
+
+5. Run `pnpm dev` is not required; instead confirm via the component tests in headless jsdom that /addresses renders the banner and nav, and update/run Shell.test.tsx for the new nav item and route.
+passed: Shell.test.tsx now includes '/addresses' in the banner path list and the 'Address book' link in LINKS, and passes (12 tests). AddressBook.test.tsx also asserts the Simulation banner and the nav link at /addresses. As a supplement, I loaded the page in headless Chromium against the vite dev server.
+
+Frontend verification: captured
+Started the real app with vite and drove it in headless Chromium as shipper@demo.test. One screenshot shows /addresses with the nav link, the Simulation banner and inline field errors (including postal code '12$45') on Save; the other shows the delete confirmation dialog.
