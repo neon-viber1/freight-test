@@ -1,0 +1,47 @@
+# Freight portal
+
+A standalone React + TypeScript demo of a freight booking and tracking portal. It is a **simulation**: all data is synthetic and no real carrier, payment or tracking integrations exist.
+
+## Prerequisites
+
+- Node.js (LTS)
+- [pnpm](https://pnpm.io/)
+
+## Commands
+
+Run from this `freight/` directory:
+
+```sh
+pnpm install   # install dependencies
+pnpm dev       # start the Vite dev server
+pnpm test      # run the Vitest suite once
+pnpm build     # type-check (tsc -b) and build to dist/
+pnpm preview   # serve the production build locally
+```
+
+## Layout
+
+- `src/components/` – navigation shell (Quotes, Bookings, Shipments, Tracking, Dashboard) and the Simulation banner shown on every route.
+- `src/adapters/` – TypeScript interfaces (`ShipmentRepository`, `QuoteService`, `TrackingService`, `Clock`) and shared types, exported from `src/adapters/index.ts`. The adapters index stays type-only.
+- `src/domain/` – pure domain models (Shipment, Package, Party, Address, Booking, Status), validation returning field-level errors, and the chargeable-weight calculator, exported from `src/domain/index.ts`.
+- `src/mock/` – synthetic fixtures (4 carriers, 12 locations, 3 service levels, 15 shipments), a seeded ID generator and an in-memory `ShipmentRepository` with `create`, `update` and `resetDemoData()`. Other mock services belong to later stories.
+
+## Tracking simulator and demo controls
+
+`src/tracking/` holds a deterministic tracking simulator (`createTrackingSimulator`) that implements `TrackingService` and moves each shipment forward along `Booked → Picked up → Departed origin → In transit → Arrived destination hub → Out for delivery → Delivered`, one step at a time, never skipping or repeating a step. `Delivered` is terminal: further advances are no-ops and write nothing. Cancelled shipments are not simulated.
+
+- The simulator takes an injected `Clock` (`AdvanceableClock`) and the shipment repository; it never reads the real time. The demo uses `createSimulatedClock()`, which starts at `2026-01-01T00:00:00.000Z` and only moves when advanced. Tests use the same clock as a fake.
+- `advanceTime(hours)` advances the clock and appends every event that became due. `hours` must be a finite number greater than 0, otherwise a `RangeError` is thrown. `processShipment(id)` runs the same logic for one shipment.
+- Event timestamps are the shipment's `createdAt` plus a fixed offset, and event ids come from a seeded generator, so the same inputs always give the same events. Seeded shipments continue from their current status (`delayed` is treated as In transit, `at_customs` as Arrived destination hub).
+
+| Status | Hours after `createdAt` |
+| --- | --- |
+| Booked | 0 |
+| Picked up | 4 |
+| Departed origin | 8 |
+| In transit | 24 |
+| Arrived destination hub | 72 |
+| Out for delivery | 80 |
+| Delivered | 90 |
+
+The **Demo controls** panel on the Tracking route advances the simulated time by a number of hours (default 24) and resets the demo data (`resetDemoData()`, simulator events and clock).
