@@ -24,6 +24,9 @@ export interface MockShipment extends Shipment {
   carrierId?: string
   serviceLevel?: ServiceLevel
   customerId?: string
+  eta?: string // ISO timestamp
+  consignee?: string
+  ownerUsername?: string
 }
 
 export type AddressKind = 'consignee' | 'pickup'
