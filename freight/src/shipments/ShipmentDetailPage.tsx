@@ -72,6 +72,10 @@ export function ShipmentDetailPage({ clock = systemClock, shipments = mockShipme
     <section className="shipment-detail">
       <p><Link to="/shipments">Back to shipments</Link></p>
       <h1>{s.reference}</h1>
+      <p className="no-print print-actions">
+        <Link to={`/shipments/${encodeURIComponent(s.id)}/label`}>Print label</Link>{' '}
+        <Link to={`/shipments/${encodeURIComponent(s.id)}/bill-of-lading`}>Print bill of lading</Link>
+      </p>
 
       <section aria-labelledby="sd-summary">
         <h2 id="sd-summary">Summary</h2>
