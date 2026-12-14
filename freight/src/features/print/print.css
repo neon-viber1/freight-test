@@ -1,8 +1,8 @@
 @page label { size: 100mm 150mm; margin: 0; }
 @page bol { size: A4; margin: 12mm; }
 
-.shell:has(.print-label) { page: label; }
-.shell:has(.print-bol) { page: bol; }
+html:has(.print-label) { page: label; }
+html:has(.print-bol) { page: bol; }
 .print-label { width: 100mm; min-height: 150mm; padding: 5mm; }
 .print-bol { width: 210mm; min-height: 297mm; padding: 12mm; }
 
@@ -36,5 +36,5 @@
   .shell main { padding: 0; }
   .print-page { margin: 0; box-shadow: none; break-after: avoid; }
   .print-label { height: 150mm; }
-  .print-bol { width: 186mm; height: 272mm; min-height: 0; padding: 0; }
+  .print-bol { width: 186mm; height: 270mm; min-height: 0; padding: 0; }
 }

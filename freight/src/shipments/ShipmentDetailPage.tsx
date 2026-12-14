@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { TrackingEvent } from '../adapters'
+import type { Clock, TrackingEvent } from '../adapters'
+import type { BookingRecord } from '../domain'
+import { BookingActions } from '../features/bookings/BookingActions'
 import { useSession } from '../auth'
-import { mockShipmentRepository, type MockShipment } from '../mock'
+import { mockBookingRepository, mockShipmentRepository, type MockBookingRepository, type MockShipment, type MockShipmentRepository } from '../mock'
 import { demoTracking, isExceptionStatus } from '../tracking'
 import {
   carrierName, derivePackages, deriveParties, sortEventsNewestFirst, statusLabel, totalChargeableKg,
@@ -11,9 +13,17 @@ import {
 type State =
   | { kind: 'loading' }
   | { kind: 'missing' }
-  | { kind: 'found'; shipment: MockShipment; events: TrackingEvent[] }
+  | { kind: 'found'; shipment: MockShipment; events: TrackingEvent[]; booking?: BookingRecord }
 
-export function ShipmentDetailPage() {
+const systemClock: Clock = { now: () => new Date() }
+
+interface Props {
+  clock?: Clock
+  shipments?: MockShipmentRepository
+  bookings?: MockBookingRepository
+}
+
+export function ShipmentDetailPage({ clock = systemClock, shipments = mockShipmentRepository, bookings = mockBookingRepository }: Props = {}) {
   const { id = '' } = useParams()
   const { user } = useSession()
   const [state, setState] = useState<State>({ kind: 'loading' })
@@ -25,19 +35,20 @@ export function ShipmentDetailPage() {
     let live = true
     setState({ kind: 'loading' })
     ;(async () => {
-      const shipment = await mockShipmentRepository.getById(id)
+      const shipment = await shipments.getById(id)
       // Shippers only see their own shipments; others look exactly like unknown ids.
       if (!shipment || (role !== 'Dispatcher' && shipment.ownerUsername !== username)) {
         if (live) setState({ kind: 'missing' })
         return
       }
       const events = await demoTracking.getTrackingEvents(shipment.reference)
-      if (live) setState({ kind: 'found', shipment, events })
+      const booking = await bookings.getByShipmentId(shipment.id)
+      if (live) setState({ kind: 'found', shipment, events, booking })
     })()
     return () => {
       live = false
     }
-  }, [id, username, role])
+  }, [id, username, role, shipments, bookings])
 
   if (state.kind === 'loading') return <p aria-busy="true">Loading shipment…</p>
   if (state.kind === 'missing') {
@@ -50,7 +61,7 @@ export function ShipmentDetailPage() {
     )
   }
 
-  const { shipment: s, events } = state
+  const { shipment: s, events, booking } = state
   const parties = deriveParties(s)
   const packages = derivePackages(s)
   const timeline = sortEventsNewestFirst(events)
@@ -78,6 +89,17 @@ export function ShipmentDetailPage() {
           <dt>Created</dt><dd>{s.createdAt.slice(0, 10)}</dd>
         </dl>
       </section>
+
+      {booking && (
+        <BookingActions
+          key={`${booking.id}:${booking.status}`}
+          booking={booking}
+          shipment={s}
+          deps={{ shipments, bookings, clock }}
+          clock={clock}
+          onChanged={(b, sh) => setState({ ...state, booking: b, shipment: sh })}
+        />
+      )}
 
       <section aria-labelledby="sd-parties">
         <h2 id="sd-parties">Parties</h2>

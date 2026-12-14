@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { AddressBook } from './components/AddressBook'
 import { RequireSession } from './components/RequireSession'
 import { RateCardAdmin } from './components/RateCardAdmin'
@@ -13,9 +13,16 @@ import { BillOfLadingPage } from './features/print/BillOfLading'
 import { InboxPage } from './notifications/InboxPage'
 import { TrackingPage } from './features/demo/TrackingPage'
 import { QuotesPage } from './features/quotes/QuotesPage'
+import { BookingReviewPage } from './features/bookings/BookingReviewPage'
+import { BookingConfirmationPage } from './features/bookings/BookingConfirmationPage'
+
+function QuotesRoute() {
+  const navigate = useNavigate()
+  return <QuotesPage onBook={(selected) => navigate('/quotes/book', { state: { selected } })} />
+}
 
 function routeElement(to: string, label: string) {
-  if (to === '/quotes') return <QuotesPage />
+  if (to === '/quotes') return <QuotesRoute />
   if (to === '/tracking') return <TrackingPage />
   return <h1>{label}</h1>
 }
@@ -28,6 +35,8 @@ export function App() {
         <Route path="/track" element={<TrackPage />} />
         <Route element={<RequireSession />}>
           <Route index element={<Navigate to="/quotes" replace />} />
+          <Route path="/quotes/book" element={<BookingReviewPage />} />
+          <Route path="/bookings/:reference/confirmation" element={<BookingConfirmationPage />} />
           <Route path="/shipments" element={<ShipmentsPage />} />
           <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
           <Route path="/shipments/:id/label" element={<ShippingLabelPage />} />
