@@ -55,4 +55,15 @@ describe('raiseException', () => {
       expect(await tracking.raiseException(s.id, 'customs_hold')).toBeDefined()
     }
   })
+
+  it('never dates an exception before the shipment\'s latest event, even at the initial clock', async () => {
+    const { tracking, notifications } = setup()
+    const last = (await tracking.getTrackingEvents('REF-003')).map((e) => e.occurredAt).sort().pop()!
+    expect(clock0() < last).toBe(true)
+    const event = await tracking.raiseException('shp-003', 'delay')
+    expect(event!.occurredAt).toBe(last)
+    expect(notifications.list('dispatcher@demo.test').concat(notifications.list('shipper@demo.test'))[0].createdAt).toBe(last)
+  })
 })
+
+const clock0 = () => createSimulatedClock().now().toISOString()

@@ -109,12 +109,15 @@ export function createTrackingSimulator({ clock, repository, seed = 7, notificat
       if (!s) return undefined
       const current = progressIndex(s.status)
       if (current === undefined || (current >= DELIVERED_INDEX)) return undefined
+      // Never earlier than the shipment's latest event, so the exception sorts on top of the timeline.
+      const latest = events.reduce((max, e) => (e.trackingNumber === s.reference ? Math.max(max, Date.parse(e.occurredAt)) : max), 0)
+      const occurredAt = new Date(Math.max(clock.now().getTime(), latest)).toISOString()
       const event: TrackingEvent = {
         id: ids.next(),
         trackingNumber: s.reference,
         status: type,
         location: current <= 2 ? s.origin : current === 3 ? 'In transit' : s.destination,
-        occurredAt: clock.now().toISOString(),
+        occurredAt,
       }
       events.push(event)
       const ownerUsername = (s as { ownerUsername?: string }).ownerUsername

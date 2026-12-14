@@ -73,7 +73,6 @@ describe('ShipmentDetailPage', () => {
 
 describe('ShipmentDetailPage exceptions', () => {
   it('highlights a raised exception on the timeline', async () => {
-    await demoTracking.advanceTime(120) // move the demo clock past the seeded shipment's latest event
     await demoTracking.raiseException('shp-003', 'customs_hold')
     await renderAt('/shipments/shp-003')
     const items = within(screen.getByRole('heading', { level: 2, name: 'Timeline' }).parentElement!.querySelector('ol')!).getAllByRole('listitem')
