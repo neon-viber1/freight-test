@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useSession, type SessionUser } from '../auth'
 import { mockShipmentRepository, type MockShipment } from '../mock'
 import {
@@ -109,7 +109,7 @@ function Content({ shipments, user, query, update }: Props) {
           <tbody>
             {result.rows.map((s) => (
               <tr key={s.id}>
-                <td>{s.reference}</td>
+                <td><Link to={`/shipments/${s.id}`}>{s.reference}</Link></td>
                 <td>{routeOf(s)}</td>
                 <td>{s.serviceLevel}</td>
                 <td>{s.status}</td>
