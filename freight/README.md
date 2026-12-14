@@ -22,4 +22,5 @@ pnpm preview   # serve the production build locally
 ## Layout
 
 - `src/components/` – navigation shell (Quotes, Bookings, Shipments, Tracking, Dashboard) and the Simulation banner shown on every route.
-- `src/adapters/` – TypeScript interfaces (`ShipmentRepository`, `QuoteService`, `TrackingService`, `Clock`) and shared types, exported from `src/adapters/index.ts`. Mock implementations belong to later stories.
+- `src/adapters/` – TypeScript interfaces (`ShipmentRepository`, `QuoteService`, `TrackingService`, `Clock`) and shared types, exported from `src/adapters/index.ts`. The adapters index stays type-only.
+- `src/mock/` – synthetic fixtures (4 carriers, 12 locations, 3 service levels, 15 shipments), a seeded ID generator and an in-memory `ShipmentRepository` with `create`, `update` and `resetDemoData()`. Other mock services belong to later stories.
