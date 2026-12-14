@@ -34,7 +34,8 @@ html:has(.print-bol) { page: bol; }
   .no-print { display: none !important; }
   body { background: #fff; }
   .shell main { padding: 0; }
-  .print-page { margin: 0; box-shadow: none; break-after: avoid; }
-  .print-label { height: 150mm; }
-  .print-bol { width: 186mm; height: 270mm; min-height: 0; padding: 0; }
+  .print-page { margin: 0; box-shadow: none; overflow: visible; }
+  .print-page tr { break-inside: avoid; }
+  .print-label { min-height: 150mm; }
+  .print-bol { width: 186mm; min-height: 270mm; padding: 0; }
 }

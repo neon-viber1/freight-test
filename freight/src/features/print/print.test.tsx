@@ -110,13 +110,22 @@ describe('print stylesheet', () => {
     expect(css).toMatch(/@page label\s*{\s*size:\s*100mm 150mm/)
     expect(css).toMatch(/@page bol\s*{\s*size:\s*A4/)
   })
-  it('keeps the printed bill of lading inside the A4 page margins', () => {
+  it('keeps the printed bill of lading inside the A4 page margins and lets long package lists flow onto more pages', () => {
     const css = readFileSync('src/features/print/print.css', 'utf8')
     const margin = Number(/@page bol\s*{[^}]*margin:\s*(\d+)mm/.exec(css)![1])
-    const rule = /@media print[\s\S]*\.print-bol\s*{([^}]*)}/.exec(css)![1]
+    const media = css.slice(css.indexOf('@media print'))
+    const rule = /\.print-bol\s*{([^}]*)}/.exec(media)![1]
     const width = Number(/(?:^|[\s;])width:\s*(\d+)mm/.exec(rule)![1])
-    const height = Number(/(?:^|[\s;])height:\s*(\d+)mm/.exec(rule)![1])
+    const minHeight = Number(/min-height:\s*(\d+)mm/.exec(rule)![1])
     expect(width).toBeLessThanOrEqual(210 - 2 * margin)
-    expect(height).toBeLessThanOrEqual(297 - 2 * margin)
+    expect(minHeight).toBeLessThanOrEqual(297 - 2 * margin)
+    expect(rule).not.toMatch(/(?:^|[\s;])height:/)
+  })
+  it('does not clip long documents in print: no fixed height, overflow visible', () => {
+    const css = readFileSync('src/features/print/print.css', 'utf8')
+    const media = css.slice(css.indexOf('@media print'))
+    expect(media).toMatch(/\.print-page\s*{[^}]*overflow:\s*visible/)
+    expect(/\.print-label\s*{([^}]*)}/.exec(media)![1]).not.toMatch(/(?:^|[\s;])height:/)
+    expect(/\.print-label\s*{([^}]*)}/.exec(media)![1]).toMatch(/min-height:\s*150mm/)
   })
 })
