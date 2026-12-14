@@ -10,7 +10,15 @@ import { TrackPage } from './features/track/TrackPage'
 import { ShipmentsPage } from './shipments/ShipmentsPage'
 import { ShippingLabelPage } from './features/print/ShippingLabel'
 import { BillOfLadingPage } from './features/print/BillOfLading'
+import { InboxPage } from './notifications/InboxPage'
 import { TrackingPage } from './features/demo/TrackingPage'
+import { QuotesPage } from './features/quotes/QuotesPage'
+
+function routeElement(to: string, label: string) {
+  if (to === '/quotes') return <QuotesPage />
+  if (to === '/tracking') return <TrackingPage />
+  return <h1>{label}</h1>
+}
 
 export function App() {
   return (
@@ -24,9 +32,10 @@ export function App() {
           <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
           <Route path="/shipments/:id/label" element={<ShippingLabelPage />} />
           <Route path="/shipments/:id/bill-of-lading" element={<BillOfLadingPage />} />
+          <Route path="/inbox" element={<InboxPage />} />
           <Route path="/addresses" element={<AddressBook />} />
           {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses').map((item) => (
-            <Route key={item.to} path={item.to} element={item.to === '/tracking' ? <TrackingPage /> : <h1>{item.label}</h1>} />
+            <Route key={item.to} path={item.to} element={routeElement(item.to, item.label)} />
           ))}
           <Route element={<RequireRole role="Dispatcher" />}>
             <Route path="/rates" element={<RateCardAdmin />} />

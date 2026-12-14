@@ -1,14 +1,32 @@
-import { useState } from 'react'
-import type { Clock } from '../../adapters'
-import type { TrackingSimulator } from '../../tracking'
+import { useEffect, useState } from 'react'
+import type { Clock, Shipment, ShipmentRepository } from '../../adapters'
+import { mockShipmentRepository } from '../../mock'
+import { EXCEPTION_LABELS, EXCEPTION_TYPES, type ExceptionType, type TrackingSimulator } from '../../tracking'
 
 export interface DemoControlsPanelProps {
   tracking: TrackingSimulator
   clock: Clock
   onReset: () => void
+  /** Source of the shipments offered for raising exceptions. Defaults to the shared demo repository. */
+  repository?: ShipmentRepository
 }
 
-export function DemoControlsPanel({ tracking, clock, onReset }: DemoControlsPanelProps) {
+export function DemoControlsPanel({ tracking, clock, onReset, repository = mockShipmentRepository }: DemoControlsPanelProps) {
+  const [shipments, setShipments] = useState<Shipment[]>([])
+  const [shipmentId, setShipmentId] = useState('')
+  const [exceptionType, setExceptionType] = useState<ExceptionType>('delay')
+  useEffect(() => {
+    let live = true
+    repository.list().then((list) => {
+      if (!live) return
+      setShipments(list)
+      setShipmentId((cur) => cur || list[0]?.id || '')
+    })
+    return () => {
+      live = false
+    }
+  }, [repository])
+
   const [hours, setHours] = useState('24')
   const [message, setMessage] = useState('')
   const [now, setNow] = useState(() => clock.now())
@@ -26,6 +44,13 @@ export function DemoControlsPanel({ tracking, clock, onReset }: DemoControlsPane
     if (invalid) return
     const added = await tracking.advanceTime(value)
     setMessage(added === 0 ? 'No change' : `${added} tracking event${added === 1 ? '' : 's'} added`)
+    await refresh()
+  }
+
+  const raise = async () => {
+    const shipment = shipments.find((s) => s.id === shipmentId)
+    const event = shipment && (await tracking.raiseException(shipment.id, exceptionType))
+    setMessage(event ? `${EXCEPTION_LABELS[exceptionType]} raised on ${shipment.reference}` : 'Exception not raised: shipment is delivered, cancelled or unknown')
     await refresh()
   }
 
@@ -53,6 +78,25 @@ export function DemoControlsPanel({ tracking, clock, onReset }: DemoControlsPane
       <button type="button" onClick={reset}>
         Reset data
       </button>
+      <div className="raise-exception">
+        <label>
+          Shipment
+          <select value={shipmentId} onChange={(e) => setShipmentId(e.target.value)}>
+            {shipments.map((s) => (
+              <option key={s.id} value={s.id}>{s.reference}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Exception type
+          <select value={exceptionType} onChange={(e) => setExceptionType(e.target.value as ExceptionType)}>
+            {EXCEPTION_TYPES.map((t) => (
+              <option key={t} value={t}>{EXCEPTION_LABELS[t]}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={raise} disabled={!shipmentId}>Raise exception</button>
+      </div>
       <p>Simulated time: {now.toISOString()}</p>
       {total !== undefined && <p>Tracking events: {total}</p>}
       <p aria-live="polite">{message}</p>

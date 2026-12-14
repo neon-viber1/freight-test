@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import type { TrackingEvent } from '../adapters'
 import { useSession } from '../auth'
 import { mockShipmentRepository, type MockShipment } from '../mock'
-import { demoTracking } from '../tracking'
+import { demoTracking, isExceptionStatus } from '../tracking'
 import {
   carrierName, derivePackages, deriveParties, sortEventsNewestFirst, statusLabel, totalChargeableKg,
 } from './detail'
@@ -111,7 +111,7 @@ export function ShipmentDetailPage() {
         ) : (
           <ol className="timeline">
             {timeline.map((e) => (
-              <li key={e.id}>
+              <li key={e.id} className={isExceptionStatus(e.status) ? 'timeline-exception' : undefined} data-exception={isExceptionStatus(e.status) ? 'true' : undefined}>
                 <span className="badge">{statusLabel(e.status)}</span>
                 <span className="timeline-location">{e.location}</span>
                 <time dateTime={e.occurredAt}>{e.occurredAt}</time>
