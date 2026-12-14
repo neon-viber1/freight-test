@@ -1,4 +1,5 @@
 import type { ShipmentRepository, TrackingEvent, TrackingService } from '../../adapters'
+import { EXCEPTION_LABELS, isExceptionStatus } from '../../tracking/exceptions'
 import { TRACKING_LABELS, type TrackingStatus } from '../../tracking/sequence'
 
 /** Tracking numbers are shipment references, e.g. REF-001. Matching ignores case. */
@@ -29,6 +30,7 @@ export interface PublicTracking {
 export const PUBLIC_TRACKING_KEYS = ['trackingNumber', 'status', 'lastLocation', 'events'] as const
 
 export function statusLabel(status: string): string {
+  if (isExceptionStatus(status)) return EXCEPTION_LABELS[status]
   return TRACKING_LABELS[status as TrackingStatus] ?? status
 }
 

@@ -70,3 +70,14 @@ describe('ShipmentDetailPage', () => {
     expect(timeline()[0]).toBe('In transit')
   })
 })
+
+describe('ShipmentDetailPage exceptions', () => {
+  it('highlights a raised exception on the timeline', async () => {
+    await demoTracking.raiseException('shp-003', 'customs_hold')
+    await renderAt('/shipments/shp-003')
+    const items = within(screen.getByRole('heading', { level: 2, name: 'Timeline' }).parentElement!.querySelector('ol')!).getAllByRole('listitem')
+    expect(items[0]).toHaveClass('timeline-exception')
+    expect(items[0].querySelector('.badge')).toHaveTextContent('Customs hold')
+    expect(items.slice(1).some((li) => li.classList.contains('timeline-exception'))).toBe(false)
+  })
+})

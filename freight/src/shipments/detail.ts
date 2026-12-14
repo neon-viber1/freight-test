@@ -1,7 +1,7 @@
 import type { TrackingEvent } from '../adapters'
 import { totalChargeableWeightKg, type Package, type Party } from '../domain'
 import { carriers, customers, locations, type MockShipment } from '../mock'
-import { TRACKING_LABELS, type TrackingStatus } from '../tracking'
+import { EXCEPTION_LABELS, TRACKING_LABELS, isExceptionStatus, type TrackingStatus } from '../tracking'
 
 /** Newest first by occurredAt; ties keep the later-recorded event first. Does not mutate the input. */
 export function sortEventsNewestFirst(events: readonly TrackingEvent[]): TrackingEvent[] {
@@ -13,6 +13,7 @@ export function sortEventsNewestFirst(events: readonly TrackingEvent[]): Trackin
 
 /** Badge text for a status: the tracking label when known, otherwise a readable form of the raw value. */
 export function statusLabel(status: string): string {
+  if (isExceptionStatus(status)) return EXCEPTION_LABELS[status]
   if (status in TRACKING_LABELS) return TRACKING_LABELS[status as TrackingStatus]
   const text = status.replace(/_/g, ' ')
   return text.charAt(0).toUpperCase() + text.slice(1)

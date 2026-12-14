@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../auth'
+import { NotificationBell } from '../notifications/NotificationBell'
 
 export const NAV_ITEMS = [
   { label: 'Quotes', to: '/quotes' },
@@ -77,6 +78,7 @@ export function Shell() {
         </nav>
         {user && (
           <div className="session-user">
+            <NotificationBell username={user.username} />
             <span data-testid="current-user">
               {user.displayName} ({user.role})
             </span>

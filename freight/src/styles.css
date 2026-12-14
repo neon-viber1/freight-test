@@ -63,6 +63,15 @@ table.shipments th[aria-sort='descending'] button::after { content: ' ▼'; }
 ol.timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid #d5dbe6; }
 ol.timeline li { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 0.5rem 0; }
 
+.notification-bell { position: relative; text-decoration: none; }
+.bell-badge { display: inline-block; min-width: 1.25rem; margin-left: 0.25rem; padding: 0 0.25rem; border-radius: 999px; background: #b42318; color: #fff; font-size: 0.75rem; font-weight: 700; text-align: center; }
+.inbox-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.inbox-list li { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; border: 1px solid #d0d7e2; border-radius: 4px; padding: 0.5rem 0.75rem; }
+.inbox-list li.notification-unread { background: #fff6e5; border-color: #f2b84b; font-weight: 600; }
+ol.timeline li.timeline-exception { background: #fff1f0; border-left: 4px solid #b42318; padding-left: 0.5rem; margin-left: -0.75rem; }
+ol.timeline li.timeline-exception .badge { background: #b42318; color: #fff; }
+.raise-exception { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+
 /* Accessibility: skip link, focus styles, responsive navigation */
 .skip-link { position: absolute; left: 0.5rem; top: -4rem; z-index: 10; background: #fff; color: #0b2545; padding: 0.5rem 1rem; border: 2px solid #0b2545; border-radius: 4px; }
 .skip-link:focus { top: 0.5rem; }
