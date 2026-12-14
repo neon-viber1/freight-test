@@ -8,6 +8,7 @@ import { SignIn } from './components/SignIn'
 import { ShipmentDetailPage } from './shipments/ShipmentDetailPage'
 import { TrackPage } from './features/track/TrackPage'
 import { ShipmentsPage } from './shipments/ShipmentsPage'
+import { InboxPage } from './notifications/InboxPage'
 import { TrackingPage } from './features/demo/TrackingPage'
 import { QuotesPage } from './features/quotes/QuotesPage'
 import { BookingReviewPage } from './features/bookings/BookingReviewPage'
@@ -36,6 +37,7 @@ export function App() {
           <Route path="/bookings/:reference/confirmation" element={<BookingConfirmationPage />} />
           <Route path="/shipments" element={<ShipmentsPage />} />
           <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
+          <Route path="/inbox" element={<InboxPage />} />
           <Route path="/addresses" element={<AddressBook />} />
           {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses').map((item) => (
             <Route key={item.to} path={item.to} element={routeElement(item.to, item.label)} />
