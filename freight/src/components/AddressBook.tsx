@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSession } from '../auth'
 import { ADDRESS_KINDS, mockAddressBookRepository, type AddressInput, type AddressKind, type SavedAddress } from '../mock'
 
@@ -45,6 +45,8 @@ export function AddressBook({ onSelect }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  const [focusKey, setFocusKey] = useState<string | null>(null)
+  const confirmRef = useRef<HTMLButtonElement>(null)
 
   const refresh = useCallback(async () => {
     setItems(owner ? await mockAddressBookRepository.list(owner) : [])
@@ -58,6 +60,16 @@ export function AddressBook({ onSelect }: Props) {
     setSelected(null)
     void refresh()
   }, [refresh])
+
+  useEffect(() => {
+    if (!focusKey) return
+    document.getElementById(`address-${focusKey}`)?.focus()
+    setFocusKey(null)
+  }, [focusKey])
+
+  useEffect(() => {
+    if (deletingId) confirmRef.current?.focus()
+  }, [deletingId])
 
   if (!owner) return null
 
@@ -80,6 +92,8 @@ export function AddressBook({ onSelect }: Props) {
     }
     if (!result.ok) {
       setErrors(Object.fromEntries(result.errors.map((err) => [err.field, err.message])))
+      const first = FIELDS.find((f) => result.errors.some((err) => err.field === f.error))
+      if (first) setFocusKey(first.key)
       return
     }
     closeForm()
@@ -127,11 +141,13 @@ export function AddressBook({ onSelect }: Props) {
               {f.text}
               <input
                 value={form[f.key]}
+                id={`address-${f.key}`}
                 aria-invalid={errors[f.error] ? true : undefined}
+                aria-describedby={errors[f.error] ? `address-${f.key}-error` : undefined}
                 onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
               />
               {errors[f.error] && (
-                <span role="alert" className="form-error">
+                <span id={`address-${f.key}-error`} role="alert" className="form-error">
                   {f.text}: {errors[f.error]}
                 </span>
               )}
@@ -199,9 +215,9 @@ export function AddressBook({ onSelect }: Props) {
       {selected && <p>Selected for quote/booking: {selected}</p>}
 
       {toDelete && (
-        <div role="dialog" aria-label="Confirm delete" className="address-confirm">
+        <div role="dialog" aria-modal="true" aria-label="Confirm delete" className="address-confirm">
           <p>Delete “{toDelete.label}”? This cannot be undone.</p>
-          <button type="button" onClick={confirmDelete}>
+          <button type="button" ref={confirmRef} onClick={confirmDelete}>
             Confirm delete
           </button>
           <button type="button" onClick={() => setDeletingId(null)}>
