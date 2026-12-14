@@ -74,3 +74,11 @@ The **Demo controls** panel on the Tracking route advances the simulated time by
 The simulator can raise `Delay`, `Customs hold` and `Delivery attempt failed` exceptions with `raiseException(shipmentId, type)` (or the **Raise exception** form in Demo controls). Each raise appends exactly one timeline event with the exception as its status and creates exactly one notification for the shipment's owner (`ownerUsername`). The event is dated with the simulated clock, or the shipment's latest event time if that is later, so it always shows at the top of the timeline. Progress is untouched, so the normal sequence continues unchanged. Unknown, delivered and cancelled shipments are a no-op. Exceptions are only raised on request, never automatically by `advanceTime`.
 
 The header bell shows the signed-in user's unread count (no badge at 0) and links to `/inbox`, which lists that user's notifications newest first with **Mark as read**, **Mark all as read** and a **Filter by type** select kept in the URL as `?type=` (an unknown value means All). Exception events are highlighted on the shipment timeline. `resetDemo()` clears notifications together with the simulated events.
+
+## Accessibility
+
+- A "Skip to main content" link is the first tab stop on every page and moves focus to `<main id="main-content">`.
+- Below 640 px the navigation collapses behind a **Menu** button (`aria-expanded`, `aria-controls="main-nav"`). It toggles with Enter/Space and closes on Escape, link click and route change. At 640 px and wider the nav is always visible.
+- Interactive controls show a `:focus-visible` outline.
+- Every form control has a programmatic label. Field errors use `role="alert"`, with `aria-invalid="true"` and `aria-describedby` pointing at the error. Failed submits move focus to the first invalid field in the address book.
+- `src/a11y.test.tsx` checks landmarks, accessible names and error announcements with Testing Library role queries.
