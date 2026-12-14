@@ -7,6 +7,7 @@ export const NAV_ITEMS = [
   { label: 'Shipments', to: '/shipments' },
   { label: 'Tracking', to: '/tracking' },
   { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Address book', to: '/addresses' },
 ] as const
 
 export function Shell() {
@@ -31,6 +32,9 @@ export function Shell() {
                 <NavLink to="/rates">Rate card</NavLink>
               </li>
             )}
+            <li>
+              <NavLink to="/track">Track a shipment</NavLink>
+            </li>
           </ul>
         </nav>
         {user && (

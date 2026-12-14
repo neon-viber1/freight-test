@@ -51,9 +51,18 @@ const rows: Row[] = [
   ['delivered', 'Antwerp', 'Genoa', 'Standard', 'car-01', 'cus-03', '2026-01-16T14:45:00.000Z'],
 ]
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
 export const shipments: readonly MockShipment[] = rows.map(
   ([status, origin, destination, serviceLevel, carrierId, customerId, createdAt], i) => {
     const n = String(i + 1).padStart(3, '0')
-    return { id: `shp-${n}`, reference: `REF-${n}`, origin, destination, status, createdAt, carrierId, serviceLevel, customerId }
+    // Synthetic ETA: 3, 6 or 9 days after creation, so several rows land on the same date.
+    const eta = new Date(Date.parse(createdAt) + (3 + (i % 3) * 3) * DAY_MS).toISOString()
+    const consignee = customers.find((c) => c.id === customerId)?.name
+    const ownerUsername = customerId === 'cus-01' ? 'shipper@demo.test' : 'dispatcher@demo.test'
+    return {
+      id: `shp-${n}`, reference: `REF-${n}`, origin, destination, status, createdAt,
+      carrierId, serviceLevel, customerId, eta, consignee, ownerUsername,
+    }
   },
 )
