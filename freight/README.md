@@ -27,6 +27,7 @@ pnpm preview   # serve the production build locally
 - `src/domain/` – pure domain models (Shipment, Package, Party, Address, Booking, Status), validation returning field-level errors, and the chargeable-weight calculator, exported from `src/domain/index.ts`.
 - `src/mock/` – synthetic fixtures (4 carriers, 12 locations, 3 service levels, 15 shipments), a seeded ID generator and an in-memory `ShipmentRepository` with `create`, `update` and `resetDemoData()`. An in-memory per-user address book (`addressBookRepository`: every call is scoped by the owner's username and validated with the domain validators) is also reset by `resetDemoData()`. `rateCardStore` is a mutable, resettable copy of the seed rate card (base rates and fuel surcharge percent) that quotes should read via `rateCardStore.get()`; `resetDemoData()` also resets it. Other mock services belong to later stories.
 - `src/shipments/` – the Shipments page (`/shipments`): status chips, search by reference or consignee, sortable columns and 10-per-page pagination. State lives in the URL query string (`status`, `q`, `sort`, `dir`, `page`); Shippers see only shipments they own, Dispatchers see all. `query.ts` holds the pure parse/serialize/filter logic.
+- `src/notifications/` – the in-app notification store (`createNotificationStore`, shared `demoNotifications`), the header `NotificationBell` and the `/inbox` page (`InboxPage`).
 
 ## Demo login
 
@@ -66,3 +67,9 @@ The **Demo controls** panel on the Tracking route advances the simulated time by
 ## Public tracking
 
 `/track` is reachable without signing in. Enter a tracking number (a shipment reference such as `REF-001`, case-insensitive) to see its status, last location and event timeline. Only those fields are shown, never consignee or address data. A malformed number and an unknown number show different messages. Code lives in `src/features/track/`.
+
+## Exceptions and notifications
+
+The simulator can raise `Delay`, `Customs hold` and `Delivery attempt failed` exceptions with `raiseException(shipmentId, type)` (or the **Raise exception** form in Demo controls). Each raise appends exactly one timeline event with the exception as its status and creates exactly one notification for the shipment's owner (`ownerUsername`). Progress is untouched, so the normal sequence continues unchanged. Unknown, delivered and cancelled shipments are a no-op. Exceptions are only raised on request, never automatically by `advanceTime`.
+
+The header bell shows the signed-in user's unread count (no badge at 0) and links to `/inbox`, which lists that user's notifications newest first with **Mark as read**, **Mark all as read** and a **Filter by type** select kept in the URL as `?type=` (an unknown value means All). Exception events are highlighted on the shipment timeline. `resetDemo()` clears notifications together with the simulated events.

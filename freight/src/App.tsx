@@ -8,6 +8,7 @@ import { SignIn } from './components/SignIn'
 import { ShipmentDetailPage } from './shipments/ShipmentDetailPage'
 import { TrackPage } from './features/track/TrackPage'
 import { ShipmentsPage } from './shipments/ShipmentsPage'
+import { InboxPage } from './notifications/InboxPage'
 import { TrackingPage } from './features/demo/TrackingPage'
 
 export function App() {
@@ -20,6 +21,7 @@ export function App() {
           <Route index element={<Navigate to="/quotes" replace />} />
           <Route path="/shipments" element={<ShipmentsPage />} />
           <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
+          <Route path="/inbox" element={<InboxPage />} />
           <Route path="/addresses" element={<AddressBook />} />
           {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses').map((item) => (
             <Route key={item.to} path={item.to} element={item.to === '/tracking' ? <TrackingPage /> : <h1>{item.label}</h1>} />

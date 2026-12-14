@@ -1,6 +1,8 @@
 import type { ShipmentRepository, TrackingEvent, TrackingService } from '../adapters'
 import { createIdGenerator } from '../mock/idGenerator'
+import type { NotificationStore } from '../notifications/notificationStore'
 import type { AdvanceableClock } from './clock'
+import type { ExceptionType } from './exceptions'
 import { DELIVERED_INDEX, SCHEDULE_HOURS, TRACKING_LABELS, TRACKING_SEQUENCE, progressIndex } from './sequence'
 
 export interface TrackingSimulator extends TrackingService {
@@ -12,6 +14,13 @@ export interface TrackingSimulator extends TrackingService {
   advanceTime(hours: number): Promise<number>
   /** Appends the due events for one shipment (shared code path). Returns events added. */
   processShipment(id: string): Promise<number>
+  /**
+   * Raises an exception on a shipment: appends one timeline event with the exception type as its
+   * status and, when a notification store is configured, one notification for the shipment owner.
+   * The shipment's progress is untouched. Unknown, delivered and cancelled shipments are a no-op
+   * (returns undefined).
+   */
+  raiseException(shipmentId: string, type: ExceptionType): Promise<TrackingEvent | undefined>
   /** Discards simulated events and the clock; call together with resetDemoData(). */
   reset(): void
   /** All events in creation order. */
@@ -22,11 +31,13 @@ export interface TrackingSimulatorOptions {
   clock: AdvanceableClock
   repository: ShipmentRepository
   seed?: number
+  /** Receives one notification per raised exception, addressed to the shipment owner. */
+  notifications?: NotificationStore
 }
 
 const HOUR_MS = 3_600_000
 
-export function createTrackingSimulator({ clock, repository, seed = 7 }: TrackingSimulatorOptions): TrackingSimulator {
+export function createTrackingSimulator({ clock, repository, seed = 7, notifications }: TrackingSimulatorOptions): TrackingSimulator {
   const ids = createIdGenerator(seed, 'evt')
   let events: TrackingEvent[] = []
   const known = new Set<string>() // shipment ids already seeded into `events`
@@ -91,6 +102,26 @@ export function createTrackingSimulator({ clock, repository, seed = 7 }: Trackin
     async processShipment(id) {
       await seedShipments()
       return process(id)
+    },
+    async raiseException(shipmentId, type) {
+      await seedShipments()
+      const s = await repository.getById(shipmentId)
+      if (!s) return undefined
+      const current = progressIndex(s.status)
+      if (current === undefined || (current >= DELIVERED_INDEX)) return undefined
+      const event: TrackingEvent = {
+        id: ids.next(),
+        trackingNumber: s.reference,
+        status: type,
+        location: current <= 2 ? s.origin : current === 3 ? 'In transit' : s.destination,
+        occurredAt: clock.now().toISOString(),
+      }
+      events.push(event)
+      const ownerUsername = (s as { ownerUsername?: string }).ownerUsername
+      if (notifications && ownerUsername) {
+        notifications.add({ ownerUsername, shipmentId: s.id, reference: s.reference, type, createdAt: event.occurredAt })
+      }
+      return { ...event }
     },
     reset() {
       events = []
