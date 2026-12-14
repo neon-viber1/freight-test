@@ -2,6 +2,7 @@ import { createMockShipmentRepository } from './shipmentRepository'
 
 export * from './fixtures'
 export * from './idGenerator'
+export * from './rateCard'
 export * from './shipmentRepository'
 export type { Carrier, Customer, Location, MockShipment, ServiceLevel } from './types'
 
