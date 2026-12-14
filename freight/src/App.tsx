@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AddressBook } from './components/AddressBook'
 import { RequireSession } from './components/RequireSession'
+import { RateCardAdmin } from './components/RateCardAdmin'
+import { RequireRole } from './components/RequireRole'
 import { NAV_ITEMS, Shell } from './components/Shell'
 import { SignIn } from './components/SignIn'
 import { TrackPage } from './features/track/TrackPage'
@@ -20,6 +22,9 @@ export function App() {
           {NAV_ITEMS.filter((item) => item.to !== '/shipments' && item.to !== '/addresses').map((item) => (
             <Route key={item.to} path={item.to} element={item.to === '/tracking' ? <TrackingPage /> : <h1>{item.label}</h1>} />
           ))}
+          <Route element={<RequireRole role="Dispatcher" />}>
+            <Route path="/rates" element={<RateCardAdmin />} />
+          </Route>
         </Route>
         <Route path="*" element={<h1>Not found</h1>} />
       </Route>

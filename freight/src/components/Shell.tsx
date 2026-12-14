@@ -27,6 +27,11 @@ export function Shell() {
                 <NavLink to={item.to}>{item.label}</NavLink>
               </li>
             ))}
+            {user?.role === 'Dispatcher' && (
+              <li>
+                <NavLink to="/rates">Rate card</NavLink>
+              </li>
+            )}
             <li>
               <NavLink to="/track">Track a shipment</NavLink>
             </li>

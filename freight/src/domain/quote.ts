@@ -4,7 +4,7 @@ import { totalChargeableWeightKg } from './chargeableWeight'
 import type { Package } from './types'
 import { validatePackage } from './validation'
 
-/** Fuel surcharge applied to the base line: 12% of base. */
+/** Default fuel surcharge applied to the base line: 12% of base. Used when the rate card sets no `fuelSurchargePercent`. */
 export const FUEL_SURCHARGE_RATE_PERCENT = 12
 
 export interface ServiceRate {
@@ -29,6 +29,8 @@ export interface RateCard {
   remoteLocations: readonly string[]
   /** Flat remote-area surcharge in minor units (applied once if either end is remote). */
   remoteSurchargeMinor: number
+  /** Fuel surcharge percent of base (0-100). Defaults to FUEL_SURCHARGE_RATE_PERCENT when omitted. */
+  fuelSurchargePercent?: number
 }
 
 export interface QuoteInput {
@@ -69,7 +71,7 @@ const norm = (s: unknown): string => (typeof s === 'string' ? s.trim().toLowerCa
  * Pure quote: no clock, randomness or shared state, and inputs are not mutated.
  * Returns a typed error instead of throwing for unsupported or invalid input.
  * Rounding: each money line is an integer; base = perKg x chargeable kg rounded
- * half up, fuel = 12% of base rounded half up (integer arithmetic).
+ * half up, fuel = the card's fuel percent (default 12%) of base rounded half up (integer arithmetic).
  */
 export function quote(input: QuoteInput, rateCard: RateCard): QuoteResult {
   const packages = input?.packages
@@ -98,7 +100,7 @@ export function quote(input: QuoteInput, rateCard: RateCard): QuoteResult {
 
   const chargeableWeightKg = totalChargeableWeightKg(packages)
   const base = Math.round(rate.perKgMinor * chargeableWeightKg)
-  const fuel = Math.floor((base * FUEL_SURCHARGE_RATE_PERCENT + 50) / 100)
+  const fuel = Math.floor((base * (rateCard.fuelSurchargePercent ?? FUEL_SURCHARGE_RATE_PERCENT) + 50) / 100)
   const remoteSet = new Set(rateCard.remoteLocations.map(norm))
   const remote = remoteSet.has(origin) || remoteSet.has(destination) ? rateCard.remoteSurchargeMinor : 0
 

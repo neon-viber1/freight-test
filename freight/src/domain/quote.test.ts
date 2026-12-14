@@ -96,3 +96,20 @@ describe('quote', () => {
     expect(exp.maxDays).toBeLessThanOrEqual(eco.minDays)
   })
 })
+
+describe('configurable fuel surcharge percent', () => {
+  const pkg = { lengthCm: 10, widthCm: 10, heightCm: 10, weightKg: 10 }
+  const q = { origin: 'Rotterdam', destination: 'Hamburg', serviceLevel: 'Standard' as const, packages: [pkg] }
+  const fuel = (card: typeof rateCard) => {
+    const r = quote(q, card)
+    if (!r.ok) throw new Error('quote failed')
+    return r.quote.lines.find((l) => l.code === 'fuel')!.amount.minor
+  }
+  it('uses fuelSurchargePercent when set', () => {
+    expect(fuel({ ...rateCard, fuelSurchargePercent: 20 })).toBe(240)
+    expect(fuel({ ...rateCard, fuelSurchargePercent: 0 })).toBe(0)
+  })
+  it('defaults to 12% when omitted', () => {
+    expect(fuel(rateCard)).toBe(144)
+  })
+})
