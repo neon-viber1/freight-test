@@ -30,7 +30,7 @@ export interface BookingRecord {
   id: string
   /** Sequential per demo session, e.g. FRT-000001. */
   reference: string
-  status: 'Confirmed'
+  status: 'Confirmed' | 'Cancelled'
   shipmentId: string
   shipperReference: string
   pickupContact: PickupContact
@@ -42,6 +42,9 @@ export interface BookingRecord {
   /** Username of the signed-in user who booked. Shippers only see their own bookings; Dispatchers see all. */
   ownerUsername?: string
   createdAt: string // ISO timestamp
+  /** Set only when status is Cancelled. */
+  cancellationReason?: string
+  cancelledAt?: string // ISO timestamp
 }
 
 /** Raw review-step input. The pickup window values are ISO timestamps or datetime-local strings; blank means missing. */

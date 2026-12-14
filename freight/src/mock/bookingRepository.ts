@@ -5,9 +5,14 @@ import { createIdGenerator } from './idGenerator'
 
 export type CreateBookingInput = Omit<BookingRecord, 'id' | 'reference' | 'createdAt' | 'status'>
 
+export type UpdateBookingPatch = Partial<Omit<BookingRecord, 'id' | 'reference' | 'createdAt'>>
+
 export interface MockBookingRepository {
   list(): Promise<BookingRecord[]>
   getById(id: string): Promise<BookingRecord | undefined>
+  getByShipmentId(shipmentId: string): Promise<BookingRecord | undefined>
+  /** Replaces the given fields of a stored booking. Id and reference never change. */
+  update(id: string, patch: UpdateBookingPatch): Promise<BookingRecord | undefined>
   getByReference(reference: string): Promise<BookingRecord | undefined>
   /** Allocates the next reference (FRT-000001, FRT-000002, ...) and stores a Confirmed booking. Prices are copied by value. */
   create(input: CreateBookingInput): Promise<BookingRecord>
@@ -36,6 +41,17 @@ export function createMockBookingRepository(options: { clock?: Clock } = {}): Mo
     async getByReference(reference) {
       for (const b of store.values()) if (b.reference === reference) return copy(b)
       return undefined
+    },
+    async getByShipmentId(shipmentId) {
+      for (const b of store.values()) if (b.shipmentId === shipmentId) return copy(b)
+      return undefined
+    },
+    async update(id, patch) {
+      const existing = store.get(id)
+      if (!existing) return undefined
+      const updated: BookingRecord = { ...existing, ...structuredClone(patch) }
+      store.set(id, updated)
+      return copy(updated)
     },
     async create(input) {
       sequence += 1
