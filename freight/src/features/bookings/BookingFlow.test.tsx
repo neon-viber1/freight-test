@@ -93,3 +93,41 @@ describe('booking flow', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Booking not found' })).toBeInTheDocument()
   })
 })
+
+describe('booking confirmation ownership', () => {
+  const signIn = (username: string, role: 'Shipper' | 'Dispatcher') =>
+    window.sessionStorage.setItem('freight.session', JSON.stringify({ username, displayName: username, role }))
+  const seed = () =>
+    mockBookingRepository.create({
+      shipmentId: 'shp-x',
+      shipperReference: 'PO-1',
+      pickupContact: { name: 'Ada', phoneOrEmail: 'ada@example.test' },
+      pickupWindow: { start: start.toISOString(), end: end.toISOString() },
+      frozenPrice: { lines: [], total: { minor: 100, currency: 'EUR' } },
+      origin: 'Rotterdam',
+      destination: 'Hamburg',
+      serviceLevel: 'Standard',
+      ownerUsername: 'shipper@demo.test',
+    })
+
+  it('shows the booking to its owner', async () => {
+    await seed()
+    renderApp('/bookings/FRT-000001/confirmation')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Booking FRT-000001 confirmed' })).toBeInTheDocument()
+  })
+
+  it('shows not-found to a different Shipper', async () => {
+    await seed()
+    signIn('other@demo.test', 'Shipper')
+    renderApp('/bookings/FRT-000001/confirmation')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Booking not found' })).toBeInTheDocument()
+    expect(screen.queryByText('Ada (ada@example.test)')).not.toBeInTheDocument()
+  })
+
+  it('lets a Dispatcher see any booking', async () => {
+    await seed()
+    signIn('dispatcher@demo.test', 'Dispatcher')
+    renderApp('/bookings/FRT-000001/confirmation')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Booking FRT-000001 confirmed' })).toBeInTheDocument()
+  })
+})

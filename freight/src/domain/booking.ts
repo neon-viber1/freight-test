@@ -39,6 +39,8 @@ export interface BookingRecord {
   origin: string
   destination: string
   serviceLevel: string
+  /** Username of the signed-in user who booked. Shippers only see their own bookings; Dispatchers see all. */
+  ownerUsername?: string
   createdAt: string // ISO timestamp
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { BookingRecord } from '../../domain'
+import { useSession } from '../../auth'
 import { mockBookingRepository } from '../../mock'
 import type { MockBookingRepository } from '../../mock'
 import { formatMoney } from '../quotes/formatMoney'
@@ -10,16 +11,23 @@ const when = (iso: string) => new Date(iso).toLocaleString()
 
 export function BookingConfirmationPage({ bookings = mockBookingRepository }: { bookings?: MockBookingRepository }) {
   const { reference = '' } = useParams()
+  const { user } = useSession()
+  const username = user?.username
+  const role = user?.role
   const [booking, setBooking] = useState<BookingRecord | undefined | null>(null) // null = loading
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     let live = true
-    bookings.getByReference(reference).then((b) => live && setBooking(b))
+    bookings.getByReference(reference).then((b) => {
+      // Shippers only see their own bookings; others look exactly like unknown references.
+      const visible = b && (role === 'Dispatcher' || (username !== undefined && b.ownerUsername === username))
+      if (live) setBooking(visible ? b : undefined)
+    })
     return () => {
       live = false
     }
-  }, [bookings, reference])
+  }, [bookings, reference, username, role])
 
   useEffect(() => {
     if (booking) heading.current?.focus()

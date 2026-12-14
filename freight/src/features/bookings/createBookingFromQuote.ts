@@ -51,6 +51,7 @@ export async function createBookingFromQuote(
     origin: selected.origin,
     destination: selected.destination,
     serviceLevel: selected.serviceLevel,
+    ownerUsername,
   })
   return { ok: true, booking, shipment }
 }
