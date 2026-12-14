@@ -13,7 +13,7 @@ function setup() {
     repository.resetDemoData()
     tracking.reset()
   })
-  render(<DemoControlsPanel tracking={tracking} clock={clock} onReset={onReset} />)
+  render(<DemoControlsPanel tracking={tracking} clock={clock} onReset={onReset} repository={repository} />)
   return { tracking, onReset, clock }
 }
 
@@ -57,5 +57,25 @@ describe('DemoControlsPanel', () => {
     if (value) await userEvent.type(input, value)
     expect(screen.getByRole('alert')).toHaveTextContent('greater than 0')
     expect(screen.getByRole('button', { name: 'Advance time' })).toBeDisabled()
+  })
+})
+
+describe('DemoControlsPanel raise exception', () => {
+  it('raises the chosen exception on the chosen shipment', async () => {
+    const { tracking } = setup()
+    await screen.findByRole('option', { name: 'REF-003' })
+    await userEvent.selectOptions(screen.getByLabelText('Shipment'), 'REF-003')
+    await userEvent.selectOptions(screen.getByLabelText('Exception type'), 'Customs hold')
+    await userEvent.click(screen.getByRole('button', { name: 'Raise exception' }))
+    expect(await screen.findByText('Customs hold raised on REF-003')).toBeInTheDocument()
+    expect((await tracking.getTrackingEvents('REF-003')).map((e) => e.status)).toContain('customs_hold')
+  })
+
+  it('reports a no-op for a delivered shipment', async () => {
+    setup()
+    await screen.findByRole('option', { name: 'REF-007' })
+    await userEvent.selectOptions(screen.getByLabelText('Shipment'), 'REF-007')
+    await userEvent.click(screen.getByRole('button', { name: 'Raise exception' }))
+    expect(await screen.findByText(/Exception not raised/)).toBeInTheDocument()
   })
 })
