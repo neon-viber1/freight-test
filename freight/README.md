@@ -37,3 +37,23 @@ Sign in at `/signin` with one of two fixed, synthetic demo users (simulation onl
 | Dispatcher | `dispatcher@demo.test` | `demo-dispatcher` |
 
 A successful sign-in routes to Bookings. Any failed attempt shows the same "Invalid email or password" message. The session is kept in `sessionStorage` (survives reload, cleared on sign-out or when the tab closes); the header shows the current user and role with a Sign out button. Roles are display-only for now.
+
+## Tracking simulator and demo controls
+
+`src/tracking/` holds a deterministic tracking simulator (`createTrackingSimulator`) that implements `TrackingService` and moves each shipment forward along `Booked → Picked up → Departed origin → In transit → Arrived destination hub → Out for delivery → Delivered`, one step at a time, never skipping or repeating a step. `Delivered` is terminal: further advances are no-ops and write nothing. Cancelled shipments are not simulated.
+
+- The simulator takes an injected `Clock` (`AdvanceableClock`) and the shipment repository; it never reads the real time. The demo uses `createSimulatedClock()`, which starts at `2026-01-01T00:00:00.000Z` and only moves when advanced. Tests use the same clock as a fake.
+- `advanceTime(hours)` advances the clock and appends every event that became due. `hours` must be a finite number greater than 0, otherwise a `RangeError` is thrown. `processShipment(id)` runs the same logic for one shipment.
+- Event timestamps are the shipment's `createdAt` plus a fixed offset, and event ids come from a seeded generator, so the same inputs always give the same events. Seeded shipments continue from their current status (`delayed` is treated as In transit, `at_customs` as Arrived destination hub).
+
+| Status | Hours after `createdAt` |
+| --- | --- |
+| Booked | 0 |
+| Picked up | 4 |
+| Departed origin | 8 |
+| In transit | 24 |
+| Arrived destination hub | 72 |
+| Out for delivery | 80 |
+| Delivered | 90 |
+
+The **Demo controls** panel on the Tracking route advances the simulated time by a number of hours (default 24) and resets the demo data (`resetDemoData()`, simulator events and clock).

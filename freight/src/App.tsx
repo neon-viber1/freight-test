@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { RequireSession } from './components/RequireSession'
 import { NAV_ITEMS, Shell } from './components/Shell'
 import { SignIn } from './components/SignIn'
+import { TrackingPage } from './features/demo/TrackingPage'
 
 export function App() {
   return (
@@ -11,7 +12,7 @@ export function App() {
         <Route element={<RequireSession />}>
           <Route index element={<Navigate to="/quotes" replace />} />
           {NAV_ITEMS.map((item) => (
-            <Route key={item.to} path={item.to} element={<h1>{item.label}</h1>} />
+            <Route key={item.to} path={item.to} element={item.to === '/tracking' ? <TrackingPage /> : <h1>{item.label}</h1>} />
           ))}
         </Route>
         <Route path="*" element={<h1>Not found</h1>} />
