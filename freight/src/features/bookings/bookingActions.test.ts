@@ -17,6 +17,7 @@ async function setup() {
     pickupWindow: { start: new Date(P).toISOString(), end: new Date(P + 3_600_000).toISOString() },
     frozenPrice: { lines: [], total: { minor: 1344, currency: 'EUR' } },
     origin: 'Rotterdam', destination: 'Hamburg', serviceLevel: 'Standard',
+    goodsDeclaration: { category: 'Electronics', hsCode: '847130', declaredValue: 1000, currency: 'EUR' },
   })
   return { deps: { shipments, bookings, clock }, booking, shipment }
 }

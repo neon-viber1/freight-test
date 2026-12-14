@@ -43,10 +43,10 @@ export function Shell() {
       >
         Skip to main content
       </a>
-      <div className="simulation-banner" role="status">
+      <div className="simulation-banner no-print" role="status">
         <strong>Simulation</strong> — all data is synthetic
       </div>
-      <header className="shell-header">
+      <header className="shell-header no-print">
         <span className="brand">Freight Portal</span>
         <button
           type="button"
@@ -59,7 +59,7 @@ export function Shell() {
         >
           Menu
         </button>
-        <nav aria-label="Main" id="main-nav" data-open={menuOpen} onKeyDown={onNavKeyDown}>
+        <nav aria-label="Main" id="main-nav" className="no-print" data-open={menuOpen} onKeyDown={onNavKeyDown}>
           <ul>
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
